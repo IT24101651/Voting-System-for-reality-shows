@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Shows - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1><i class="bi bi-broadcast"></i> Reality Shows</h1>
+            <p class="lead">Choose a show and vote for your favorite contestants!</p>
+
+            <!-- Error Message -->
+            <div class="alert alert-danger" th:if="${error}">
+                <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" th:if="${shows != null and !shows.empty}">
+        <div class="col-md-6 col-lg-4 mb-4" th:each="show : ${shows}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${show.title}">Show Title</h5>
+                    <p class="card-text" th:text="${show.description}">Show description goes here...</p>
+
+                    <div class="mb-3">
+                            <span class="badge"
+                                  th:classappend="${show.status != null and show.status.toString() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${show.status}">Status</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/shows/{id}(id=${show.id})}" class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+                        <a th:href="@{/shows/{id}/vote(id=${show.id})}"
+                           class="btn btn-vote"
+                           th:if="${session.loggedInUser != null and show.status != null and show.status.toString() == 'ACTIVE'}">
+                            <i class="bi bi-hand-thumbs-up"></i> Vote Now
+                        </a>
+                        <a href="/auth/login" th:href="@{/auth/login}"
+                           class="btn btn-secondary"
+                           th:if="${session.loggedInUser == null}">
+                            <i class="bi bi-box-arrow-in-right"></i> Login to Vote
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <i class="bi bi-calendar"></i>
+                        Created <span th:text="${#temporals.format(show.createdAt, 'MMM dd, yyyy')}">Date</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No Shows Message -->
+    <div class="row" th:if="${shows == null or shows.empty}">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-tv display-1 text-muted mb-3"></i>
+                    <h3 class="text-muted">No Shows Available</h3>
+                    <p class="text-muted">There are currently no shows available. Check back later!</p>
+                    <a href="/" th:href="@{/}" class="btn btn-primary">
+                        <i class="bi bi-house"></i> Go Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

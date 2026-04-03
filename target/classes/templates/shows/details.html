@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${show.title} + ' - VotingSys'">Show Details - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/shows}">Shows</a></li>
+                    <li class="breadcrumb-item active" th:text="${show.title}">Show</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h1 th:text="${show.title}">Show Title</h1>
+                    <p class="lead" th:text="${show.description}">Show description</p>
+                </div>
+                <div>
+                        <span class="badge fs-6"
+                              th:classappend="${show.status != null and show.status.toString() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${show.status}">Status</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-4" th:if="${show.status != null and show.status.toString() == 'ACTIVE'}">
+        <div class="col-12">
+            <div class="d-grid gap-2 d-md-flex">
+                <a th:href="@{/shows/{id}/vote(id=${show.id})}"
+                   class="btn btn-vote btn-lg"
+                   th:if="${session.loggedInUser != null}">
+                    <i class="bi bi-hand-thumbs-up"></i> Vote Now
+                </a>
+                <a href="/auth/login" th:href="@{/auth/login}"
+                   class="btn btn-primary btn-lg"
+                   th:if="${session.loggedInUser == null}">
+                    <i class="bi bi-box-arrow-in-right"></i> Login to Vote
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Winner Announcement (for completed shows) -->
+    <div class="row mb-4" th:if="${show.status != null and show.status.toString() == 'COMPLETED' and winner != null}">
+        <div class="col-12">
+            <div class="card border-warning bg-light">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="bi bi-trophy-fill display-1 text-warning"></i>
+                    </div>
+                    <h2 class="card-title text-warning mb-3">🎉 Winner Announced! 🎉</h2>
+                    <div class="row justify-content-center">
+                        <div class="col-md-8">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <h3 class="card-title text-success" th:text="${winner.contestant.name}">Winner
+                                        Name</h3>
+                                    <p class="card-text" th:text="${winner.contestant.description}">Winner
+                                        Description</p>
+                                    <div class="row text-center mt-3">
+                                        <div class="col-4">
+                                            <div class="border-end">
+                                                <h4 class="text-success" th:text="${winner.winningVotes}">0</h4>
+                                                <small class="text-muted">Winning Votes</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="border-end">
+                                                <h4 class="text-info"
+                                                    th:text="${#numbers.formatDecimal(winner.winningPercentage, 1, 1)} + '%'">
+                                                    0.0%</h4>
+                                                <small class="text-muted">Vote Share</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <h4 class="text-primary" th:text="${winner.totalVotes}">0</h4>
+                                            <small class="text-muted">Total Votes</small>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i>
+                                            Announced on <span
+                                                th:text="${#temporals.format(winner.announcedAt, 'MMMM dd, yyyy \'at\' HH:mm')}">Date</span>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner Ad -->
+    <div th:replace="~{fragments/ad-display :: banner-ad(ad=${bannerAd})}"></div>
+
+    <!-- Contestants Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="bi bi-people"></i> Contestants</h2>
+            <p class="text-muted">Current standings and vote counts</p>
+        </div>
+    </div>
+
+    <div class="row" th:if="${contestants != null and !contestants.empty}">
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="row">
+                <div class="col-md-6 col-lg-4 mb-4" th:each="contestant, iterStat : ${contestants}">
+                    <div class="card h-100">
+                        <!-- Ranking Badge -->
+                        <div class="position-relative">
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <span class="badge bg-primary fs-6" th:text="'#' + ${iterStat.count}">Rank</span>
+                            </div>
+
+                            <div class="card-img-top-container" style="height: 200px; overflow: hidden;">
+                                <img th:src="${contestant.imageUrl}"
+                                     th:alt="${contestant.name}"
+                                     class="card-img-top h-100 w-100"
+                                     style="object-fit: cover;"
+                                     th:if="${contestant.imageUrl}"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                <div class="card-img-top h-100 w-100 d-flex align-items-center justify-content-center bg-light"
+                                     style="display: none;"
+                                     th:style="${contestant.imageUrl == null or contestant.imageUrl.isEmpty()} ? 'display: flex !important;' : 'display: none;'">
+                                    <i class="bi bi-person-circle display-1 text-muted"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title" th:text="${contestant.name}">Contestant Name</h5>
+                            <p class="card-text" th:text="${contestant.description}">Contestant description</p>
+
+                            <!-- Vote Count Display -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Total Votes:</span>
+                                <span class="vote-count fs-4 fw-bold text-success"
+                                      th:text="${contestant.voteCount}">0</span>
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="mt-2" th:if="${contestants.size() > 0}">
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success"
+                                         role="progressbar"
+                                         th:style="'width: ' + ${contestants.get(0).voteCount > 0 ? (contestant.voteCount * 100.0 / contestants.get(0).voteCount) : 0} + '%'"
+                                         th:aria-valuenow="${contestant.voteCount}"
+                                         aria-valuemin="0"
+                                         th:aria-valuemax="${contestants.get(0).voteCount}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer"
+                             th:if="${show.status != null and show.status.toString() == 'ACTIVE' and session.loggedInUser != null}">
+                            <div class="d-grid">
+                                <a th:href="@{/shows/{id}/vote(id=${show.id})}" class="btn btn-outline-primary">
+                                    <i class="bi bi-hand-thumbs-up"></i> Vote for <span th:text="${contestant.name}">Name</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar with Ads -->
+            <div class="col-lg-3">
+                <div th:replace="~{fragments/ad-display :: sidebar-ad(ad=${sidebarAd})}"></div>
+            </div>
+        </div>
+
+        <!-- No Contestants Message -->
+        <div class="row" th:if="${contestants == null or contestants.empty}">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-people display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No Contestants Yet</h3>
+                        <p class="text-muted">Contestants will appear here once they are added to the show.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Show Information -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-info-circle"></i> Show Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Status:</strong>
+                                    <span class="badge"
+                                          th:classappend="${show.status != null and show.status.toString() == 'ACTIVE'} ? 'bg-success' : 'bg-secondary'"
+                                          th:text="${show.status}">Status</span>
+                                </p>
+                                <p><strong>Created:</strong>
+                                    <span th:text="${#temporals.format(show.createdAt, 'MMMM dd, yyyy')}">Date</span>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Total Contestants:</strong>
+                                    <span th:text="${contestants != null ? contestants.size() : 0}">0</span>
+                                </p>
+                                <p><strong>Total Votes:</strong>
+                                    <span th:with="totalVotes=${contestants != null ? #aggregates.sum(contestants.![voteCount]) : 0}"
+                                          th:text="${totalVotes}">0</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ad Tracking Script -->
+        <div th:replace="~{fragments/ad-display :: ad-tracking-script}"></div>
+    </div>
+</body>
+</html>

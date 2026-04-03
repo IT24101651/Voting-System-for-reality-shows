@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Login - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h4><i class="bi bi-box-arrow-in-right"></i> Login</h4>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/auth/login}" th:object="${loginDto}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input type="text" class="form-control" id="username"
+                                       th:field="*{username}"
+                                       required
+                                       minlength="3"
+                                       maxlength="50"
+                                       pattern="^[a-zA-Z0-9._-]+$"
+                                       title="Username must be 3-50 characters and contain only letters, numbers, dots, underscores, and hyphens"
+                                       autocomplete="username">
+                            </div>
+                            <div class="form-text">Enter your username (3-50 characters)</div>
+                            <div th:if="${#fields.hasErrors('username')}" class="text-danger small">
+                                <span th:errors="*{username}">Username error</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="password"
+                                       th:field="*{password}"
+                                       required
+                                       minlength="8"
+                                       maxlength="30"
+                                       title="Enter your password (8-30 characters)"
+                                       autocomplete="current-password">
+                            </div>
+                            <div class="form-text">Enter your password</div>
+                            <div th:if="${#fields.hasErrors('password')}" class="text-danger small">
+                                <span th:errors="*{password}">Password error</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-box-arrow-in-right"></i> Login
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Social Login Divider -->
+                    <div class="text-center my-3">
+                        <hr class="my-3">
+                        <span class="text-muted">Or continue with</span>
+                    </div>
+
+                    <!-- Social Login Buttons -->
+                    <div class="d-grid gap-2">
+                        <a href="/oauth2/authorization/google" class="btn btn-outline-danger">
+                            <i class="bi bi-google"></i> Continue with Google
+                        </a>
+                        <a href="/oauth2/authorization/facebook" class="btn btn-outline-primary">
+                            <i class="bi bi-facebook"></i> Continue with Facebook
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">
+                        Don't have an account?
+                        <a href="/auth/register" th:href="@{/auth/register}">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('form');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+
+            // Real-time validation
+            usernameInput.addEventListener('input', function () {
+                const username = this.value;
+                const usernamePattern = /^[a-zA-Z0-9._-]+$/;
+
+                if (username.length < 3) {
+                    this.setCustomValidity('Username must be at least 3 characters long');
+                } else if (username.length > 50) {
+                    this.setCustomValidity('Username must be less than 50 characters');
+                } else if (!usernamePattern.test(username)) {
+                    this.setCustomValidity('Username can only contain letters, numbers, dots, underscores, and hyphens');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+
+            // Form submission validation
+            form.addEventListener('submit', function (e) {
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+
+                // Username validation
+                if (username.length < 3) {
+                    e.preventDefault();
+                    alert('Username must be at least 3 characters long');
+                    usernameInput.focus();
+                    return;
+                }
+
+                if (username.length > 50) {
+                    e.preventDefault();
+                    alert('Username must be less than 50 characters');
+                    usernameInput.focus();
+                    return;
+                }
+
+                // Password validation
+                if (password.length < 8) {
+                    e.preventDefault();
+                    alert('Password must be at least 8 characters long');
+                    passwordInput.focus();
+                    return;
+                }
+
+                if (password.length > 30) {
+                    e.preventDefault();
+                    alert('Password must be less than 30 characters');
+                    passwordInput.focus();
+                    return;
+                }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

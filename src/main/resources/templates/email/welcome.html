@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to VotingSys</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .features {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            margin: 10px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .feature-item:last-child {
+            border-bottom: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .emoji {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">🗳️ VotingSys</div>
+        <p>Your Voice, Your Vote, Your Choice</p>
+    </div>
+
+    <div class="welcome-message">
+        <h2>🎉 Welcome to VotingSys!</h2>
+        <p>Hi <span th:text="${user.firstName != null ? user.firstName : user.username}">User</span>,</p>
+        <p>Thank you for joining our voting community!</p>
+    </div>
+
+    <p>We're excited to have you on board! Your account has been successfully created and you're now ready to
+        participate in exciting reality show voting.</p>
+
+    <div class="features">
+        <h3>🌟 What You Can Do:</h3>
+        <div class="feature-item">
+            <span class="emoji">🗳️</span> <strong>Vote for Your Favorites:</strong> Support your favorite contestants in
+            active shows
+        </div>
+        <div class="feature-item">
+            <span class="emoji">📊</span> <strong>Track Your Activity:</strong> View your voting history and personal
+            statistics
+        </div>
+        <div class="feature-item">
+            <span class="emoji">👤</span> <strong>Customize Your Profile:</strong> Add your bio, photo, and personal
+            information
+        </div>
+        <div class="feature-item">
+            <span class="emoji">🏆</span> <strong>Stay Updated:</strong> Get notified about show results and voting
+            deadlines
+        </div>
+    </div>
+
+    <div style="text-align: center;">
+        <a th:href="${loginUrl}" class="btn">🚀 Start Voting Now</a>
+    </div>
+
+    <div style="background-color: #e9ecef; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <h4>📋 Your Account Details:</h4>
+        <p><strong>Username:</strong> <span th:text="${user.username}">username</span></p>
+        <p><strong>Email:</strong> <span th:text="${user.email}">email@example.com</span></p>
+        <p><strong>Registration Date:</strong> <span th:text="${#temporals.format(user.createdAt, 'MMMM dd, yyyy')}">Date</span>
+        </p>
+    </div>
+
+    <p>If you have any questions or need assistance, feel free to contact our support team. We're here to help!</p>
+
+    <div class="footer">
+        <p>Happy Voting! 🎭</p>
+        <p>The VotingSys Team</p>
+        <hr>
+        <p style="font-size: 12px; color: #999;">
+            This email was sent to <span th:text="${user.email}">email</span> because you registered for a VotingSys
+            account.
+            <br>© 2024 VotingSys. All rights reserved.
+        </p>
+    </div>
+</div>
+</body>
+</html>

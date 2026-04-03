@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Edit Show - VotingSys Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Admin</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/admin/shows}">Manage Shows</a></li>
+                            <li class="breadcrumb-item active" th:text="${show.title}">Show Title</li>
+                        </ol>
+                    </nav>
+
+                    <h1><i class="bi bi-pencil-square"></i> Edit Show</h1>
+                    <p class="lead">Update show information and settings</p>
+                </div>
+                <div>
+                    <a href="/admin/dashboard" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="/auth/logout" class="btn btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to logout?')">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Show Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-tv"></i> Show Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/shows/{id}/edit(id=${show.id})}" th:object="${show}" method="post">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">
+                                <i class="bi bi-type"></i> Show Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="title"
+                                   th:field="*{title}"
+                                   placeholder="Enter show title"
+                                   required
+                                   minlength="3"
+                                   maxlength="100"
+                                   pattern="^[a-zA-Z0-9\s\-':]+$"
+                                   title="Show title must be 3-100 characters and contain only letters, numbers, spaces, hyphens, apostrophes, and colons">
+                            <div class="form-text">
+                                The title will be displayed to viewers when voting. Maximum 100 characters.
+                            </div>
+                            <div th:if="${#fields.hasErrors('title')}" class="text-danger small">
+                                <span th:errors="*{title}">Title error</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control"
+                                      id="description"
+                                      th:field="*{description}"
+                                      rows="4"
+                                      placeholder="Enter a detailed description of the show..."
+                                      required
+                                      minlength="10"
+                                      maxlength="1000"
+                                      title="Description must be 10-1000 characters"></textarea>
+                            <div class="form-text">
+                                Provide a compelling description that will attract viewers and explain what the show is
+                                about.
+                                <span id="descCharCount" class="float-end text-muted">0/1000</span>
+                            </div>
+                            <div th:if="${#fields.hasErrors('description')}" class="text-danger small">
+                                <span th:errors="*{description}">Description error</span>
+                            </div>
+                        </div>
+
+                        <!-- Current Information Display -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> Current Information
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Show ID:</strong> <span th:text="${show.id}">1</span></p>
+                                    <p class="mb-1"><strong>Created:</strong> <span
+                                            th:text="${#temporals.format(show.createdAt, 'MMM dd, yyyy HH:mm')}">Jan 01, 2025</span>
+                                    </p>
+                                    <p class="mb-0"><strong>Contestants:</strong> <span
+                                            th:text="${contestantCount != null ? contestantCount : 0}">0</span></p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Current Status:</strong>
+                                        <span th:if="${show.status.toString() == 'ACTIVE'}" class="badge bg-success">Active</span>
+                                        <span th:if="${show.status.toString() == 'COMPLETED'}" class="badge bg-warning">Completed</span>
+                                    </p>
+                                    <p class="mb-0"><strong>Total Votes:</strong>
+                                        <span th:text="${totalVotes != null ? totalVotes : 0}">0</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/shows}" class="btn btn-secondary me-md-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Update Show
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle"></i> Show Management Guidelines
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Show Title:</h6>
+                            <ul class="small">
+                                <li>Keep it concise and memorable</li>
+                                <li>Include season/year if applicable</li>
+                                <li>Avoid special characters that might cause issues</li>
+                                <li>Maximum 100 characters</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Description:</h6>
+                            <ul class="small">
+                                <li>Explain the show format and rules</li>
+                                <li>Mention what makes it exciting</li>
+                                <li>Include voting information if relevant</li>
+                                <li>Keep it engaging but informative</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('form');
+            const titleInput = document.getElementById('title');
+            const descriptionInput = document.getElementById('description');
+            const descCharCount = document.getElementById('descCharCount');
+
+            // Real-time character count for description
+            if (descriptionInput) {
+                descriptionInput.addEventListener('input', function () {
+                    const length = this.value.length;
+                    descCharCount.textContent = length + '/1000';
+
+                    if (length > 1000) {
+                        descCharCount.style.color = 'red';
+                        this.setCustomValidity('Description must be less than 1000 characters');
+                    } else if (length < 10) {
+                        descCharCount.style.color = 'orange';
+                        this.setCustomValidity('Description must be at least 10 characters');
+                    } else {
+                        descCharCount.style.color = '';
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+
+            // Real-time title validation
+            if (titleInput) {
+                titleInput.addEventListener('input', function () {
+                    const title = this.value;
+                    const titlePattern = /^[a-zA-Z0-9\s\-':]*$/;
+
+                    if (title.length < 3) {
+                        this.setCustomValidity('Show title must be at least 3 characters long.');
+                    } else if (title.length > 100) {
+                        this.setCustomValidity('Show title must be less than 100 characters.');
+                    } else if (!titlePattern.test(title)) {
+                        this.setCustomValidity('Show title can only contain letters, numbers, spaces, hyphens, apostrophes, and colons.');
+                    } else {
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+
+            // Form submission validation
+            form.addEventListener('submit', function (e) {
+                const title = titleInput.value.trim();
+                const description = descriptionInput.value.trim();
+
+                // Title validation
+                if (!title || title.length < 3) {
+                    e.preventDefault();
+                    alert('Please enter a show title with at least 3 characters.');
+                    titleInput.focus();
+                    return;
+                }
+
+                if (title.length > 100) {
+                    e.preventDefault();
+                    alert('Show title must be less than 100 characters.');
+                    titleInput.focus();
+                    return;
+                }
+
+                // Description validation
+                if (!description || description.length < 10) {
+                    e.preventDefault();
+                    alert('Please enter a description with at least 10 characters.');
+                    descriptionInput.focus();
+                    return;
+                }
+
+                if (description.length > 1000) {
+                    e.preventDefault();
+                    alert('Description must be less than 1000 characters.');
+                    descriptionInput.focus();
+                    return;
+                }
+
+                // Show loading state
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Updating Show...';
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

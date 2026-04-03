@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Ad Display Fragment</title>
+</head>
+<body>
+<!-- Banner Ad Fragment -->
+<div th:fragment="banner-ad" th:if="${ad != null}" class="ad-banner mb-3" th:data-ad-id="${ad.id}">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-2">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <img th:src="${ad.imageUrl}" alt="Advertisement"
+                         class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                </div>
+                <div class="col">
+                    <h6 class="mb-1" th:text="${ad.title}">Ad Title</h6>
+                    <p class="mb-1 small text-muted" th:text="${ad.description}">Ad Description</p>
+                </div>
+                <div class="col-auto">
+                    <a th:href="${ad.clickUrl}" target="_blank" class="btn btn-primary btn-sm"
+                       th:onclick="'recordAdClick(' + ${ad.id} + ')'">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+            <small class="text-muted">Advertisement</small>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar Ad Fragment -->
+<div th:fragment="sidebar-ad" th:if="${ad != null}" class="ad-sidebar mb-3" th:data-ad-id="${ad.id}">
+    <div class="card">
+        <div class="card-header bg-light">
+            <small class="text-muted">Sponsored</small>
+        </div>
+        <div class="card-img-top-container" style="height: 150px; overflow: hidden;">
+            <img th:src="${ad.imageUrl}" alt="Advertisement"
+                 class="card-img-top" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        <div class="card-body">
+            <h6 class="card-title" th:text="${ad.title}">Ad Title</h6>
+            <p class="card-text small" th:text="${ad.description}">Ad Description</p>
+            <a th:href="${ad.clickUrl}" target="_blank" class="btn btn-primary btn-sm w-100"
+               th:onclick="'recordAdClick(' + ${ad.id} + ')'">
+                Visit Now
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Voting Modal Ad Fragment -->
+<div th:fragment="voting-modal-ad" th:if="${ad != null}" class="ad-voting-modal mb-3" th:data-ad-id="${ad.id}">
+    <div class="alert alert-info border-primary">
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <img th:src="${ad.imageUrl}" alt="Advertisement"
+                     class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+            </div>
+            <div class="col">
+                <h6 class="alert-heading mb-1" th:text="${ad.title}">Ad Title</h6>
+                <p class="mb-1 small" th:text="${ad.description}">Ad Description</p>
+            </div>
+            <div class="col-auto">
+                <a th:href="${ad.clickUrl}" target="_blank" class="btn btn-outline-primary btn-sm"
+                   th:onclick="'recordAdClick(' + ${ad.id} + ')'">
+                    <i class="bi bi-arrow-up-right-square"></i> Visit
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Homepage Ad Fragment -->
+<div th:fragment="homepage-ad" th:if="${ad != null}" class="ad-homepage mb-4" th:data-ad-id="${ad.id}">
+    <div class="card border-primary">
+        <div class="card-header bg-primary text-white">
+            <small><i class="bi bi-megaphone"></i> Sponsored Content</small>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <img th:src="${ad.imageUrl}" alt="Advertisement"
+                         class="img-fluid rounded" style="width: 100%; height: 150px; object-fit: cover;">
+                </div>
+                <div class="col-md-8">
+                    <h5 class="card-title" th:text="${ad.title}">Ad Title</h5>
+                    <p class="card-text" th:text="${ad.description}">Ad Description</p>
+                    <a th:href="${ad.clickUrl}" target="_blank" class="btn btn-primary"
+                       th:onclick="'recordAdClick(' + ${ad.id} + ')'">
+                        <i class="bi bi-arrow-right"></i> Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Page Ad Fragment -->
+<div th:fragment="results-ad" th:if="${ad != null}" class="ad-results mb-3">
+    <div class="card bg-light">
+        <div class="card-body text-center">
+            <img th:src="${ad.imageUrl}" alt="Advertisement"
+                 class="rounded mb-2" style="width: 80px; height: 80px; object-fit: cover;">
+            <h6 th:text="${ad.title}">Ad Title</h6>
+            <p class="small text-muted" th:text="${ad.description}">Ad Description</p>
+            <a th:href="${ad.clickUrl}" target="_blank" class="btn btn-outline-primary btn-sm"
+               th:onclick="'recordAdClick(' + ${ad.id} + ')'">
+                Check it out
+            </a>
+        </div>
+        <div class="card-footer bg-transparent">
+            <small class="text-muted">Advertisement</small>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for Ad Tracking -->
+<script th:fragment="ad-tracking-script">
+    // Get CSRF token from meta tag
+    function getCsrfToken() {
+        const token = document.querySelector('meta[name="_csrf"]');
+        return token ? token.getAttribute('content') : '';
+    }
+
+    function getCsrfHeader() {
+        const header = document.querySelector('meta[name="_csrf_header"]');
+        return header ? header.getAttribute('content') : 'X-CSRF-TOKEN';
+    }
+
+    function recordAdClick(adId) {
+        // Simple click tracking with CSRF support
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+            headers[getCsrfHeader()] = csrfToken;
+        }
+
+        fetch('/api/ads/' + adId + '/click', {
+            method: 'POST',
+            headers: headers
+        }).catch(function (error) {
+            console.log('Ad click tracking failed:', error);
+        });
+    }
+
+    function recordAdImpression(adId) {
+        // Simple impression tracking with CSRF support
+        const headers = {
+            'Content-Type': 'application/json',
+        };
+
+        const csrfToken = getCsrfToken();
+        if (csrfToken) {
+            headers[getCsrfHeader()] = csrfToken;
+        }
+
+        fetch('/api/ads/' + adId + '/impression', {
+            method: 'POST',
+            headers: headers
+        }).catch(function (error) {
+            console.log('Ad impression tracking failed:', error);
+        });
+    }
+
+    // Auto-record impressions when ads are visible
+    document.addEventListener('DOMContentLoaded', function () {
+        const ads = document.querySelectorAll('[data-ad-id]');
+        ads.forEach(function (ad) {
+            const adId = ad.getAttribute('data-ad-id');
+            if (adId) {
+                recordAdImpression(adId);
+            }
+        });
+    });
+</script>
+</body>
+</html>

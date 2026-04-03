@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' - VotingSys' : 'VotingSys - Reality Show Voting'}">
+        VotingSys</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .main-content {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border: none;
+        }
+
+        .btn-vote {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            color: white;
+        }
+
+        .btn-vote:hover {
+            background: linear-gradient(45deg, #0056b3, #004085);
+            color: white;
+        }
+
+        .vote-count {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/" th:href="@{/}">
+            <i class="bi bi-tv"></i> VotingSys
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/" th:href="@{/}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/shows" th:href="@{/shows}">Shows</a>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav">
+                <!-- Show user info if logged in -->
+                <li class="nav-item dropdown" th:if="${loggedInUser != null or session.loggedInUser != null}">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                       data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i>
+                        <span th:text="${loggedInUser != null ? loggedInUser.username : session.loggedInUser.username}">User</span>
+                        <span class="badge bg-secondary ms-1"
+                              th:text="${userRole != null ? userRole : session.userRole}"
+                              th:if="${userRole != null or session.userRole != null}">Role</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><h6 class="dropdown-header">
+                            <i class="bi bi-person"></i> <span
+                                th:text="${session.loggedInUser.firstName + ' ' + session.loggedInUser.lastName}">Full Name</span>
+                            <br><small class="text-muted" th:text="${session.userRole}">Role</small>
+                        </h6></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/profile" th:href="@{/profile}">
+                            <i class="bi bi-person"></i> My Profile
+                        </a></li>
+                        <li><a class="dropdown-item" href="/profile/history" th:href="@{/profile/history}">
+                            <i class="bi bi-clock-history"></i> Voting History
+                        </a></li>
+                        <li><a class="dropdown-item" href="/profile/statistics" th:href="@{/profile/statistics}">
+                            <i class="bi bi-bar-chart"></i> My Statistics
+                        </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/profile/edit" th:href="@{/profile/edit}">
+                            <i class="bi bi-gear"></i> Edit Profile
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Admin dropdown if user is admin -->
+                <li class="nav-item dropdown"
+                    th:if="${(userRole != null and userRole.toString() == 'ADMIN') or (session.userRole != null and session.userRole.toString() == 'ADMIN')}">
+                    <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button"
+                       data-bs-toggle="dropdown">
+                        <i class="bi bi-gear"></i> Admin
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/admin/dashboard" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a></li>
+                        <li><a class="dropdown-item" href="/analytics/dashboard" th:href="@{/analytics/dashboard}">
+                            <i class="bi bi-graph-up"></i> Analytics
+                        </a></li>
+                        <li><a class="dropdown-item" href="/admin/email/test" th:href="@{/admin/email/test}">
+                            <i class="bi bi-envelope"></i> Email Test
+                        </a></li>
+                        <li><a class="dropdown-item" href="/admin/fraud/dashboard" th:href="@{/admin/fraud/dashboard}">
+                            <i class="bi bi-shield-exclamation"></i> Fraud Detection
+                        </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/admin/users" th:href="@{/admin/users}">
+                            <i class="bi bi-people"></i> Manage Users
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Contestant dropdown if user is contestant -->
+                <li class="nav-item dropdown"
+                    th:if="${(userRole != null and userRole.toString() == 'CONTESTANT') or (session.userRole != null and session.userRole.toString() == 'CONTESTANT')}">
+                    <a class="nav-link dropdown-toggle" href="#" id="contestantDropdown" role="button"
+                       data-bs-toggle="dropdown">
+                        <i class="bi bi-person-badge"></i> Contestant
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/contestant/dashboard" th:href="@{/contestant/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/shows" th:href="@{/shows}">
+                            <i class="bi bi-tv"></i> View Shows
+                        </a></li>
+                        <li><a class="dropdown-item" href="/profile" th:href="@{/profile}">
+                            <i class="bi bi-person-gear"></i> Account Settings
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Sponsor dropdown if user is sponsor -->
+                <li class="nav-item dropdown"
+                    th:if="${(userRole != null and userRole.toString() == 'SPONSOR') or (session.userRole != null and session.userRole.toString() == 'SPONSOR')}">
+                    <a class="nav-link dropdown-toggle" href="#" id="sponsorDropdown" role="button"
+                       data-bs-toggle="dropdown">
+                        <i class="bi bi-megaphone"></i> Sponsor
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/sponsor/dashboard" th:href="@{/sponsor/dashboard}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a></li>
+                        <li><a class="dropdown-item" href="/sponsor/ads/create" th:href="@{/sponsor/ads/create}">
+                            <i class="bi bi-plus-circle"></i> Create Ad
+                        </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="/shows" th:href="@{/shows}">
+                            <i class="bi bi-tv"></i> View Shows
+                        </a></li>
+                        <li><a class="dropdown-item" href="/profile" th:href="@{/profile}">
+                            <i class="bi bi-person-gear"></i> Account Settings
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Login/Logout links -->
+                <li class="nav-item" th:if="${loggedInUser == null and session.loggedInUser == null}">
+                    <a class="nav-link" href="/auth/login" th:href="@{/auth/login}">Login</a>
+                </li>
+                <li class="nav-item" th:if="${loggedInUser == null and session.loggedInUser == null}">
+                    <a class="nav-link" href="/auth/register" th:href="@{/auth/register}">Register</a>
+                </li>
+                <li class="nav-item" th:if="${loggedInUser != null or session.loggedInUser != null}">
+                    <form th:action="@{/auth/logout}" method="post" class="d-inline">
+                        <button type="submit" class="nav-link btn btn-link text-decoration-none">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Alert Messages -->
+<div class="container mt-3">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${success}">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="container main-content">
+    <div layout:fragment="content">
+        <!-- Page content will be inserted here -->
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>VotingSys</h5>
+                <p>Web-based Voting System for Reality Shows</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <p>&copy; 2025 VotingSys Team. All rights reserved.</p>
+                <p>
+                    <a href="/about" th:href="@{/about}" class="text-light">About</a> |
+                    <a href="/contact" th:href="@{/contact}" class="text-light">Contact</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Custom JS -->
+<script layout:fragment="scripts">
+    <!-- Page-specific scripts will be inserted here -->
+</script>
+</body>
+</html>

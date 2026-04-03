@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>My Statistics - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/contestant/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a
+                            th:href="@{/contestant/profile/{id}(id=${contestant.id})}">Profile</a></li>
+                    <li class="breadcrumb-item active">Statistics</li>
+                </ol>
+            </nav>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <h1><i class="bi bi-graph-up"></i> My Statistics</h1>
+                <div>
+                    <a th:href="@{/contestant/profile/{id}(id=${contestant.id})}" class="btn btn-outline-primary">
+                        <i class="bi bi-person-badge"></i> View Profile
+                    </a>
+                    <a th:href="@{/contestant/edit/{id}(id=${contestant.id})}" class="btn btn-warning">
+                        <i class="bi bi-pencil"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+            <p class="lead">Track your performance and voting statistics for <span th:text="${contestant.name}">Your Name</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-heart-fill display-4 mb-2"></i>
+                    <h3 th:text="${voteCount}">0</h3>
+                    <p class="mb-0">My Votes</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill display-4 mb-2"></i>
+                    <h3 th:text="${showTotalVotes}">0</h3>
+                    <p class="mb-0">Show Total</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="bi bi-percent display-4 mb-2"></i>
+                    <h3 th:text="${showTotalVotes > 0 ? #numbers.formatDecimal((voteCount * 100.0 / showTotalVotes), 1, 1) + '%' : '0%'}">
+                        0%</h3>
+                    <p class="mb-0">Vote Share</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <i class="bi bi-trophy-fill display-4 mb-2"></i>
+                    <h3 th:text="${voteCount > 0 ? '#' + (voteCount >= showTotalVotes/2 ? '1' : '2') : 'N/A'}">#1</h3>
+                    <p class="mb-0">Position</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics -->
+    <div class="row">
+        <!-- Vote Performance -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-bar-chart"></i> Vote Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>My Votes</span>
+                            <span class="fw-bold" th:text="${voteCount}">0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                 th:style="'width: ' + ${showTotalVotes > 0 ? (voteCount * 100.0 / showTotalVotes) : 0} + '%'"
+                                 th:text="${showTotalVotes > 0 ? #numbers.formatDecimal((voteCount * 100.0 / showTotalVotes), 1, 1) + '%' : '0%'}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Show Total</span>
+                            <span class="fw-bold" th:text="${showTotalVotes}">0</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 100%">100%</div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h6 class="text-muted">Vote Share</h6>
+                            <h4 class="text-primary"
+                                th:text="${showTotalVotes > 0 ? #numbers.formatDecimal((voteCount * 100.0 / showTotalVotes), 1, 1) + '%' : '0%'}">
+                                0%</h4>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-muted">Remaining Votes</h6>
+                            <h4 class="text-info" th:text="${showTotalVotes - voteCount}">0</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Information -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-info-circle"></i> Profile Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <img th:src="${contestant.imageUrl != null ? contestant.imageUrl : '/images/default-contestant.jpg'}"
+                             class="rounded-circle" alt="Profile Image"
+                             style="width: 80px; height: 80px; object-fit: cover;">
+                    </div>
+
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Name:</strong></td>
+                            <td th:text="${contestant.name}">Name</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Show:</strong></td>
+                            <td th:text="${show.title}">Show</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>
+                                <span class="badge bg-success" th:if="${contestant.isActive}">Active</span>
+                                <span class="badge bg-secondary" th:unless="${contestant.isActive}">Inactive</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Joined:</strong></td>
+                            <td th:text="${#temporals.format(contestant.createdAt, 'MMM dd, yyyy')}">Date</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voting Milestones -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-trophy"></i> Voting Milestones</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="milestone" th:classappend="${voteCount >= 10 ? 'achieved' : 'pending'}">
+                                <i class="bi bi-star-fill display-4"
+                                   th:classappend="${voteCount >= 10 ? 'text-warning' : 'text-muted'}"></i>
+                                <h6 class="mt-2">First 10 Votes</h6>
+                                <span class="badge" th:classappend="${voteCount >= 10 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${voteCount >= 10 ? 'Achieved!' : 'Pending'}">Status</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="milestone" th:classappend="${voteCount >= 50 ? 'achieved' : 'pending'}">
+                                <i class="bi bi-heart-fill display-4"
+                                   th:classappend="${voteCount >= 50 ? 'text-danger' : 'text-muted'}"></i>
+                                <h6 class="mt-2">50 Votes</h6>
+                                <span class="badge" th:classappend="${voteCount >= 50 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${voteCount >= 50 ? 'Achieved!' : 'Pending'}">Status</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="milestone" th:classappend="${voteCount >= 100 ? 'achieved' : 'pending'}">
+                                <i class="bi bi-fire display-4"
+                                   th:classappend="${voteCount >= 100 ? 'text-danger' : 'text-muted'}"></i>
+                                <h6 class="mt-2">100 Votes</h6>
+                                <span class="badge" th:classappend="${voteCount >= 100 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${voteCount >= 100 ? 'Achieved!' : 'Pending'}">Status</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="milestone" th:classappend="${voteCount >= 500 ? 'achieved' : 'pending'}">
+                                <i class="bi bi-crown-fill display-4"
+                                   th:classappend="${voteCount >= 500 ? 'text-warning' : 'text-muted'}"></i>
+                                <h6 class="mt-2">500 Votes</h6>
+                                <span class="badge" th:classappend="${voteCount >= 500 ? 'bg-success' : 'bg-secondary'}"
+                                      th:text="${voteCount >= 500 ? 'Achieved!' : 'Pending'}">Status</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex gap-2 justify-content-center">
+                <a th:href="@{/contestant/dashboard}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+                <a th:href="@{/contestant/profile/{id}(id=${contestant.id})}" class="btn btn-primary">
+                    <i class="bi bi-person-badge"></i> View Profile
+                </a>
+                <a th:href="@{/contestant/edit/{id}(id=${contestant.id})}" class="btn btn-warning">
+                    <i class="bi bi-pencil"></i> Edit Profile
+                </a>
+                <a th:href="@{/shows/{id}(id=${show.id})}" class="btn btn-info">
+                    <i class="bi bi-tv"></i> View Show
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .milestone.achieved {
+            transform: scale(1.05);
+            transition: transform 0.3s ease;
+        }
+
+        .milestone:hover {
+            transform: scale(1.1);
+            transition: transform 0.3s ease;
+        }
+    </style>
+</div>
+</body>
+</html>

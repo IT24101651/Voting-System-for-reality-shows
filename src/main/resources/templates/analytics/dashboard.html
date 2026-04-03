@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Analytics Dashboard - VotingSys</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .real-time-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="bi bi-graph-up"></i> Analytics Dashboard</h2>
+                    <p class="text-muted">Real-time insights and voting statistics</p>
+                </div>
+                <div>
+                    <span class="real-time-indicator"></span>
+                    <small class="text-muted ms-2">Live Data</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 th:text="${dashboardStats.totalUsers}">0</h3>
+                        <p class="mb-0">Total Users</p>
+                    </div>
+                    <i class="bi bi-people display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 th:text="${dashboardStats.totalVotes}">0</h3>
+                        <p class="mb-0">Total Votes</p>
+                    </div>
+                    <i class="bi bi-hand-thumbs-up display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 th:text="${dashboardStats.activeShows}">0</h3>
+                        <p class="mb-0">Active Shows</p>
+                    </div>
+                    <i class="bi bi-tv display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card info">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 th:text="${dashboardStats.votesToday}">0</h3>
+                        <p class="mb-0">Votes Today</p>
+                    </div>
+                    <i class="bi bi-calendar-check display-4 opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Voting Trends Chart -->
+        <div class="col-md-8">
+            <div class="chart-card">
+                <h5><i class="bi bi-graph-up"></i> Voting Trends (Last 30 Days)</h5>
+                <div class="chart-container">
+                    <canvas id="votingTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Engagement -->
+        <div class="col-md-4">
+            <div class="chart-card">
+                <h5><i class="bi bi-people"></i> User Engagement</h5>
+                <div class="chart-container">
+                    <canvas id="userEngagementChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Show Performance and Top Contestants -->
+    <div class="row">
+        <!-- Show Performance -->
+        <div class="col-md-7">
+            <div class="chart-card">
+                <h5><i class="bi bi-tv"></i> Show Performance</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Show</th>
+                            <th>Status</th>
+                            <th>Contestants</th>
+                            <th>Total Votes</th>
+                            <th>Top Contestant</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="show : ${showPerformance}">
+                            <td>
+                                <strong th:text="${show.title}">Show Title</strong>
+                                <br><small class="text-muted"
+                                           th:text="${#temporals.format(show.createdAt, 'MMM dd, yyyy')}">Date</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-success" th:if="${show.status == 'ACTIVE'}">Active</span>
+                                <span class="badge bg-secondary" th:if="${show.status == 'INACTIVE'}">Inactive</span>
+                            </td>
+                            <td th:text="${show.contestantCount}">0</td>
+                            <td>
+                                <strong th:text="${show.totalVotes}">0</strong>
+                            </td>
+                            <td>
+                                <span th:text="${show.topContestant}" th:if="${show.topContestant}">Contestant</span>
+                                <small class="text-muted" th:if="${show.topContestant}">
+                                    (<span th:text="${show.topContestantVotes}">0</span> votes)
+                                </small>
+                                <span class="text-muted" th:unless="${show.topContestant}">No votes yet</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Contestants -->
+        <div class="col-md-5">
+            <div class="chart-card">
+                <h5><i class="bi bi-trophy"></i> Top Contestants</h5>
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item d-flex justify-content-between align-items-center"
+                         th:each="contestant, iterStat : ${topContestants}">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <span class="badge bg-primary rounded-pill" th:text="${iterStat.index + 1}">1</span>
+                            </div>
+                            <img th:src="${contestant.imageUrl}"
+                                 class="rounded-circle me-3"
+                                 style="width: 40px; height: 40px; object-fit: cover;"
+                                 th:alt="${contestant.name}"
+                                 onerror="this.style.display='none'">
+                            <div>
+                                <div class="fw-bold" th:text="${contestant.name}">Contestant Name</div>
+                                <small class="text-muted" th:text="${contestant.showTitle}">Show Title</small>
+                            </div>
+                        </div>
+                        <span class="badge bg-success" th:text="${contestant.voteCount} + ' votes'">0 votes</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Updates Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="chart-card">
+                <h5><i class="bi bi-clock"></i> Today's Voting Pattern</h5>
+                <div class="chart-container">
+                    <canvas id="todayPatternChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Scripts -->
+<script layout:fragment="scripts">
+    // Voting Trends Chart
+    const votingTrendsCtx = document.getElementById('votingTrendsChart').getContext('2d');
+    const votingTrendsChart = new Chart(votingTrendsCtx, {
+        type: 'line',
+        data: {
+            labels: /*[[${votingTrends.dates}]]*/ [],
+            datasets: [{
+                label: 'Daily Votes',
+                data: /*[[${votingTrends.voteCounts}]]*/ [],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // User Engagement Chart
+    const userEngagementCtx = document.getElementById('userEngagementChart').getContext('2d');
+    const userEngagementChart = new Chart(userEngagementCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Active Users', 'Recently Active', 'Inactive'],
+            datasets: [{
+                data: [
+                    /*[[${userEngagement.activeUsers}]]*/ 0,
+                    /*[[${userEngagement.recentlyActiveUsers}]]*/ 0,
+                    /*[[${userEngagement.totalUsers - userEngagement.activeUsers}]]*/ 0
+                ],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Today's Voting Pattern Chart (will be loaded via AJAX)
+    const todayPatternCtx = document.getElementById('todayPatternChart').getContext('2d');
+    let todayPatternChart;
+
+    // Load today's pattern
+    fetch('/analytics/api/today-pattern')
+        .then(response => response.json())
+        .then(data => {
+            todayPatternChart = new Chart(todayPatternCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.hours,
+                    datasets: [{
+                        label: 'Votes per Hour',
+                        data: data.hourlyVotes,
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        })
+        .catch(error => console.error('Error loading today pattern:', error));
+
+    // Real-time updates every 30 seconds
+    setInterval(function () {
+        fetch('/analytics/api/realtime')
+            .then(response => response.json())
+            .then(data => {
+                // Update real-time indicators
+                console.log('Real-time data updated:', data);
+                // You can update specific elements here
+            })
+            .catch(error => console.error('Error fetching real-time data:', error));
+    }, 30000);
+</script>
+</body>
+</html>

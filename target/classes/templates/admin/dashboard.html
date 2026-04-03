@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Admin Dashboard - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1><i class="bi bi-speedometer2"></i> Admin Dashboard</h1>
+                    <p class="lead">Manage your voting system from here</p>
+                </div>
+                <div>
+                    <a href="/auth/logout" class="btn btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to logout?')">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" th:text="${totalShows}">0</h4>
+                            <p class="card-text">Total Shows</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-tv display-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" th:text="${activeShows}">0</h4>
+                            <p class="card-text">Active Shows</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-broadcast display-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title" th:text="${totalUsers}">0</h4>
+                            <p class="card-text">Registered Users</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-people display-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3>Quick Actions</h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-plus-circle display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Create Show</h5>
+                    <p class="card-text">Add a new reality show</p>
+                    <a href="/shows/admin/create" th:href="@{/shows/admin/create}" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> Create
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-list-ul display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Manage Shows</h5>
+                    <p class="card-text">View and edit all shows</p>
+                    <a href="/admin/shows" th:href="@{/admin/shows}" class="btn btn-success">
+                        <i class="bi bi-gear"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-people display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Manage Users</h5>
+                    <p class="card-text">View registered users</p>
+                    <a href="/admin/users" th:href="@{/admin/users}" class="btn btn-info">
+                        <i class="bi bi-person-gear"></i> View Users
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-shield-exclamation display-4 text-warning mb-3"></i>
+                    <h5 class="card-title">Fraud Detection</h5>
+                    <p class="card-text">Security monitoring</p>
+                    <a href="/admin/fraud/dashboard" th:href="@{/admin/fraud/dashboard}" class="btn btn-warning">
+                        <i class="bi bi-shield-check"></i> Monitor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-trophy-fill display-4 text-warning mb-3"></i>
+                    <h5 class="card-title">Winner Management</h5>
+                    <p class="card-text">Announce show winners</p>
+                    <a href="/admin/winners" th:href="@{/admin/winners}" class="btn btn-warning">
+                        <i class="bi bi-trophy"></i> Manage Winners
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-envelope-check display-4 text-secondary mb-3"></i>
+                    <h5 class="card-title">Email Testing</h5>
+                    <p class="card-text">Test email system</p>
+                    <a href="/admin/email/test" th:href="@{/admin/email/test}" class="btn btn-secondary">
+                        <i class="bi bi-envelope"></i> Test Emails
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Reports Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="bi bi-download"></i> Export Reports</h5>
+                    <span class="badge bg-success">Available</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">Generate and download comprehensive reports in Excel format.</p>
+
+                    <div class="row">
+                        <!-- User Reports -->
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-primary">
+                                <div class="card-header bg-primary text-white">
+                                    <h6 class="mb-0"><i class="bi bi-people"></i> User Reports</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text small">Complete user data, registration statistics, and activity
+                                        metrics.</p>
+                                    <div class="d-grid">
+                                        <a href="/admin/export/users/excel" class="btn btn-success btn-sm">
+                                            <i class="bi bi-file-earmark-excel"></i> Download Excel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analytics Reports -->
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-info">
+                                <div class="card-header bg-info text-white">
+                                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Analytics Reports</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text small">Voting statistics, show performance, and engagement
+                                        analytics.</p>
+                                    <div class="d-grid">
+                                        <a href="/admin/export/analytics/excel" class="btn btn-info btn-sm">
+                                            <i class="bi bi-file-earmark-excel"></i> Download Excel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fraud Detection Reports -->
+                        <div class="col-md-4 mb-3">
+                            <div class="card border-warning">
+                                <div class="card-header bg-warning text-dark">
+                                    <h6 class="mb-0"><i class="bi bi-shield-exclamation"></i> Security Reports</h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text small">Fraud detection logs, security alerts, and risk
+                                        assessments.</p>
+                                    <div class="d-grid">
+                                        <a href="/admin/export/fraud/excel" class="btn btn-warning btn-sm">
+                                            <i class="bi bi-file-earmark-excel"></i> Download Excel
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Report Generator -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="bi bi-gear"></i> Custom Report Generator</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="customReportForm" class="row g-3">
+                                        <div class="col-md-3">
+                                            <label for="reportType" class="form-label">Report Type</label>
+                                            <select class="form-select" id="reportType" name="reportType">
+                                                <option value="analytics">Analytics</option>
+                                                <option value="users">Users</option>
+                                                <option value="fraud">Security</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="startDate" class="form-label">Start Date</label>
+                                            <input type="date" class="form-control" id="startDate" name="startDate">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="endDate" class="form-label">End Date</label>
+                                            <input type="date" class="form-control" id="endDate" name="endDate">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">&nbsp;</label>
+                                            <div class="d-grid">
+                                                <button type="button" class="btn btn-success btn-sm"
+                                                        onclick="generateCustomReport('excel')">
+                                                    <i class="bi bi-file-earmark-excel"></i> Download Excel
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-clock-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">System activity monitoring and logging.</p>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <span>All systems operational. Export functionality is now available.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateCustomReport(format) {
+            const form = document.getElementById('customReportForm');
+            const formData = new FormData(form);
+
+            const reportType = formData.get('reportType');
+            const startDate = formData.get('startDate');
+            const endDate = formData.get('endDate');
+
+            let url = `/admin/export/custom/${format}?reportType=${reportType}`;
+            if (startDate) url += `&startDate=${startDate}`;
+            if (endDate) url += `&endDate=${endDate}`;
+
+            // Open in new tab to trigger download
+            window.open(url, '_blank');
+        }
+    </script>
+</div>
+</body>
+</html>

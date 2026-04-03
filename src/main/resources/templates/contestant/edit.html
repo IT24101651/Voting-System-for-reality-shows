@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Edit Profile - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/contestant/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a
+                            th:href="@{/contestant/profile/{id}(id=${contestant.id})}">Profile</a></li>
+                    <li class="breadcrumb-item active">Edit</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-pencil"></i> Edit My Profile</h1>
+            <p class="lead">Update your contestant profile information and image.</p>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Current Profile Preview -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-eye"></i> Current Profile</h5>
+                </div>
+                <div class="card-img-top-container" style="height: 250px; overflow: hidden;">
+                    <img th:src="${contestant.imageUrl != null ? contestant.imageUrl : '/images/default-contestant.jpg'}"
+                         class="card-img-top" alt="Current Profile Image"
+                         style="width: 100%; height: 100%; object-fit: cover;" id="currentImage">
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title" th:text="${contestant.name}">Current Name</h6>
+                    <p class="card-text small text-muted" th:text="${show.title}">Show Name</p>
+                    <span class="badge bg-success">
+                            <i class="bi bi-heart-fill"></i> <span th:text="${contestant.voteCount}">0</span> votes
+                        </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-pencil"></i> Edit Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/contestant/update/{id}(id=${contestant.id})}" method="post"
+                          enctype="multipart/form-data">
+
+                        <!-- Name Field -->
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                <i class="bi bi-person"></i> Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="name" name="name"
+                                   th:value="${contestant.name}" required maxlength="100">
+                            <div class="form-text">Your display name for this show</div>
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                      required maxlength="500" th:text="${contestant.description}"></textarea>
+                            <div class="form-text">Brief description about yourself (max 500 characters)</div>
+                        </div>
+
+                        <!-- Bio Field -->
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">
+                                <i class="bi bi-journal-text"></i> Bio
+                            </label>
+                            <textarea class="form-control" id="bio" name="bio" rows="4"
+                                      maxlength="1000" th:text="${contestant.bio}"></textarea>
+                            <div class="form-text">Detailed biography and background (max 1000 characters)</div>
+                        </div>
+
+                        <!-- Profile Image Upload -->
+                        <div class="mb-3">
+                            <label for="profileImage" class="form-label">
+                                <i class="bi bi-image"></i> Profile Image
+                            </label>
+                            <input type="file" class="form-control" id="profileImage" name="profileImage"
+                                   accept="image/*" onchange="previewImage(this)">
+                            <div class="form-text">Upload a new profile image (JPG, PNG, GIF - max 5MB)</div>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                            <label class="form-label">
+                                <i class="bi bi-eye"></i> New Image Preview
+                            </label>
+                            <div style="height: 200px; overflow: hidden; border: 1px solid #dee2e6; border-radius: 0.375rem;">
+                                <img id="imagePreview" src="#" alt="Preview"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                        </div>
+
+                        <!-- Show Information (Read-only) -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="bi bi-tv"></i> Show
+                            </label>
+                            <input type="text" class="form-control" th:value="${show.title}" readonly>
+                            <div class="form-text">You cannot change the show you're participating in</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/contestant/profile/{id}(id=${contestant.id})}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="reset" class="btn btn-outline-warning">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Character Count Scripts -->
+    <script>
+        // Character count for description
+        const descriptionField = document.getElementById('description');
+        const bioField = document.getElementById('bio');
+
+        function updateCharCount(field, maxLength) {
+            const remaining = maxLength - field.value.length;
+            const helpText = field.nextElementSibling;
+            helpText.textContent = helpText.textContent.split('(')[0] + `(${remaining} characters remaining)`;
+
+            if (remaining < 50) {
+                helpText.classList.add('text-warning');
+            } else {
+                helpText.classList.remove('text-warning');
+            }
+        }
+
+        descriptionField.addEventListener('input', () => updateCharCount(descriptionField, 500));
+        bioField.addEventListener('input', () => updateCharCount(bioField, 1000));
+
+        // Image preview function
+        function previewImage(input) {
+            const file = input.files[0];
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const name = document.getElementById('name').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!name || !description) {
+                e.preventDefault();
+                alert('Please fill in all required fields (Name and Description).');
+                return false;
+            }
+
+            if (name.length > 100) {
+                e.preventDefault();
+                alert('Name must be 100 characters or less.');
+                return false;
+            }
+
+            if (description.length > 500) {
+                e.preventDefault();
+                alert('Description must be 500 characters or less.');
+                return false;
+            }
+
+            const bio = document.getElementById('bio').value.trim();
+            if (bio.length > 1000) {
+                e.preventDefault();
+                alert('Bio must be 1000 characters or less.');
+                return false;
+            }
+
+            return true;
+        });
+
+        // Initialize character counts
+        updateCharCount(descriptionField, 500);
+        updateCharCount(bioField, 1000);
+    </script>
+</div>
+</body>
+</html>

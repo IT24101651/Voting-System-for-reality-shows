@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Edit Advertisement - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/sponsor/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/sponsor/ads/{id}(id=${advertisement.id})}">Ad Details</a>
+                    </li>
+                    <li class="breadcrumb-item active">Edit</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-pencil"></i> Edit Advertisement</h1>
+            <p class="lead">Update your advertisement details and settings.</p>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Current Ad Preview -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-eye"></i> Current Ad</h5>
+                </div>
+                <div class="card-img-top-container" style="height: 200px; overflow: hidden;">
+                    <img th:src="${advertisement.imageUrl != null ? advertisement.imageUrl : '/images/default-ad.jpg'}"
+                         class="card-img-top" alt="Current Ad Image"
+                         style="width: 100%; height: 100%; object-fit: cover;" id="currentImage">
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title" th:text="${advertisement.title}">Current Title</h6>
+                    <p class="card-text small text-muted" th:text="${advertisement.placementType}">Placement</p>
+                    <div class="d-flex justify-content-between">
+                        <small class="text-success">
+                            <i class="bi bi-eye"></i> <span th:text="${advertisement.impressions}">0</span>
+                        </small>
+                        <small class="text-primary">
+                            <i class="bi bi-cursor"></i> <span th:text="${advertisement.clicks}">0</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-pencil"></i> Edit Advertisement Details</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/sponsor/ads/{id}/update(id=${advertisement.id})}" method="post"
+                          enctype="multipart/form-data">
+
+                        <!-- Basic Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">
+                                    <i class="bi bi-type"></i> Title <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       th:value="${advertisement.title}" required maxlength="200">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="clickUrl" class="form-label">
+                                    <i class="bi bi-link"></i> Click URL <span class="text-danger">*</span>
+                                </label>
+                                <input type="url" class="form-control" id="clickUrl" name="clickUrl"
+                                       th:value="${advertisement.clickUrl}" required>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                      maxlength="500" th:text="${advertisement.description}"></textarea>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="mb-3">
+                            <label for="adImage" class="form-label">
+                                <i class="bi bi-image"></i> Advertisement Image
+                            </label>
+                            <input type="file" class="form-control" id="adImage" name="adImage"
+                                   accept="image/*" onchange="previewImage(this)">
+                            <div class="form-text">Upload a new image to replace the current one (optional)</div>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="mb-3" id="imagePreviewContainer" style="display: none;">
+                            <label class="form-label">
+                                <i class="bi bi-eye"></i> New Image Preview
+                            </label>
+                            <div style="height: 150px; overflow: hidden; border: 1px solid #dee2e6; border-radius: 0.375rem;">
+                                <img id="imagePreview" src="#" alt="Preview"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            </div>
+                        </div>
+
+                        <!-- Placement and Targeting -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="placementType" class="form-label">
+                                    <i class="bi bi-geo-alt"></i> Placement Type <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="placementType" name="placementType" required>
+                                    <option th:each="placement : ${placementTypes}"
+                                            th:value="${placement}"
+                                            th:text="${placement}"
+                                            th:selected="${placement == advertisement.placementType}">Placement
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="targetAudience" class="form-label">
+                                    <i class="bi bi-people"></i> Target Audience <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="targetAudience" name="targetAudience" required>
+                                    <option th:each="audience : ${targetAudiences}"
+                                            th:value="${audience}"
+                                            th:text="${audience}"
+                                            th:selected="${audience == advertisement.targetAudience}">Audience
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Campaign Settings -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="startDate" class="form-label">
+                                    <i class="bi bi-calendar-event"></i> Start Date
+                                </label>
+                                <input type="datetime-local" class="form-control" id="startDate" name="startDate"
+                                       th:value="${advertisement.startDate != null ? #temporals.format(advertisement.startDate, 'yyyy-MM-ddTHH:mm') : ''}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="endDate" class="form-label">
+                                    <i class="bi bi-calendar-x"></i> End Date
+                                </label>
+                                <input type="datetime-local" class="form-control" id="endDate" name="endDate"
+                                       th:value="${advertisement.endDate != null ? #temporals.format(advertisement.endDate, 'yyyy-MM-ddTHH:mm') : ''}">
+                            </div>
+                        </div>
+
+                        <!-- Budget and Pricing -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="budget" class="form-label">
+                                    <i class="bi bi-currency-dollar"></i> Budget
+                                </label>
+                                <input type="number" class="form-control" id="budget" name="budget"
+                                       step="0.01" min="0" th:value="${advertisement.budget}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="costPerClick" class="form-label">
+                                    <i class="bi bi-cursor"></i> Cost Per Click
+                                </label>
+                                <input type="number" class="form-control" id="costPerClick" name="costPerClick"
+                                       step="0.01" min="0" th:value="${advertisement.costPerClick}">
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="priority" class="form-label">
+                                    <i class="bi bi-arrow-up"></i> Priority
+                                </label>
+                                <select class="form-select" id="priority" name="priority">
+                                    <option value="1" th:selected="${advertisement.priority == 1}">Low (1)</option>
+                                    <option value="2" th:selected="${advertisement.priority == 2}">Normal (2)</option>
+                                    <option value="3" th:selected="${advertisement.priority == 3}">High (3)</option>
+                                    <option value="4" th:selected="${advertisement.priority == 4}">Very High (4)
+                                    </option>
+                                    <option value="5" th:selected="${advertisement.priority == 5}">Critical (5)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/sponsor/ads/{id}(id=${advertisement.id})}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="reset" class="btn btn-outline-warning">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Update Advertisement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Image Preview -->
+    <script>
+        function previewImage(input) {
+            const file = input.files[0];
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    preview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+    </script>
+</div>
+</body>
+</html>

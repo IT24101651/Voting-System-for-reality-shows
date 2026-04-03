@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Create Contestant - VotingSys Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Admin</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/shows}">Shows</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/contestants/{showId}(showId=${show.id})}">Contestants</a>
+                    </li>
+                    <li class="breadcrumb-item active">Create Contestant</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-person-plus"></i> Create New Contestant</h1>
+            <p class="lead">
+                Add a new contestant to: <strong th:text="${show.title}">Show Title</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Show Information Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="card-title mb-1">
+                                <i class="bi bi-tv"></i> <span th:text="${show.title}">Show Title</span>
+                            </h6>
+                            <p class="card-text small text-muted mb-0" th:text="${show.description}">Show
+                                description</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                                <span class="badge bg-success" th:if="${show.status.toString() == 'ACTIVE'}">
+                                    <i class="bi bi-play-circle"></i> Active
+                                </span>
+                            <span class="badge bg-secondary" th:if="${show.status.toString() == 'COMPLETED'}">
+                                    <i class="bi bi-stop-circle"></i> Completed
+                                </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Option Selection -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle"></i> How would you like to add a contestant?
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-outline-primary btn-lg" id="newContestantBtn">
+                                    <i class="bi bi-person-plus"></i><br>
+                                    <strong>Create New</strong><br>
+                                    <small>Add new contestant</small>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-outline-success btn-lg" id="existingUserBtn">
+                                    <i class="bi bi-people"></i><br>
+                                    <strong>Select User</strong><br>
+                                    <small>From registered users</small>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-grid">
+                                <button type="button" class="btn btn-outline-info btn-lg" id="existingContestantBtn">
+                                    <i class="bi bi-person-check"></i><br>
+                                    <strong>Add Existing</strong><br>
+                                    <small>From other shows</small>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create New Contestant Form -->
+    <div class="row justify-content-center" id="newContestantForm" style="display: none;">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person-plus"></i> Create New Contestant
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/contestants/create/{showId}(showId=${show.id})}" th:object="${contestant}"
+                          method="post">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">
+                                <i class="bi bi-person-badge"></i> Contestant Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="name"
+                                   th:field="*{name}"
+                                   placeholder="Enter contestant's full name"
+                                   required
+                                   minlength="2"
+                                   maxlength="100"
+                                   pattern="^[a-zA-Z\s'-]+$"
+                                   title="Contestant name must be 2-100 characters and contain only letters, spaces, hyphens, and apostrophes">
+                            <div class="form-text">
+                                The name that will be displayed to voters. Maximum 100 characters.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control"
+                                      id="description"
+                                      th:field="*{description}"
+                                      rows="4"
+                                      placeholder="Enter a brief description about the contestant..."
+                                      required></textarea>
+                            <div class="form-text">
+                                A brief description that will help voters learn about this contestant.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="imageUrl" class="form-label">
+                                <i class="bi bi-image"></i> Profile Image URL
+                            </label>
+                            <input type="url"
+                                   class="form-control"
+                                   id="imageUrl"
+                                   th:field="*{imageUrl}"
+                                   placeholder="https://example.com/contestant-photo.jpg"
+                                   maxlength="500">
+                            <div class="form-text">
+                                Optional: URL to the contestant's profile image. Leave blank to use default avatar.
+                            </div>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="mb-4" id="imagePreviewContainer" style="display: none;">
+                            <label class="form-label">
+                                <i class="bi bi-eye"></i> Image Preview
+                            </label>
+                            <div class="card" style="max-width: 300px;">
+                                <img id="imagePreview" class="card-img-top" style="height: 200px; object-fit: cover;"
+                                     alt="Image preview">
+                                <div class="card-body">
+                                    <small class="text-muted">This is how the image will appear to voters</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> After creating the contestant, they will be automatically set to
+                            "Active" status
+                            and will be available for voting. You can manage their status from the contestants list
+                            page.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/contestants/{showId}(showId=${show.id})}"
+                               class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-person-plus"></i> Create Contestant
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Select Existing User Form -->
+    <div class="row justify-content-center" id="existingUserForm" style="display: none;">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-people"></i> Select Registered User
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/contestants/add-user/{showId}(showId=${show.id})}" method="post"
+                          id="userSelectionForm">
+                        <div class="mb-3">
+                            <label for="userId" class="form-label">
+                                <i class="bi bi-person-check"></i> Select User <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="userId" name="userId" required>
+                                <option value="">Choose a registered user...</option>
+                                <option th:each="user : ${availableUsers}"
+                                        th:value="${user.id}"
+                                        th:text="${user.username + ' (' + user.email + ')'}">
+                                    User Name (email)
+                                </option>
+                            </select>
+                            <div class="form-text" th:if="${availableUsers.empty}">
+                                <i class="bi bi-info-circle text-warning"></i> No available users found. All registered
+                                users are already contestants in this show.
+                            </div>
+                            <div class="form-text" th:unless="${availableUsers.empty}">
+                                Select a registered user to add as a contestant to this show.
+                            </div>
+                        </div>
+
+                        <!-- User Details Display -->
+                        <div id="selectedUserDetails" style="display: none;">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Selected User Details</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><strong>Username:</strong> <span id="selectedUsername"></span></p>
+                                            <p><strong>Email:</strong> <span id="selectedEmail"></span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contestantName" class="form-label">
+                                <i class="bi bi-person-badge"></i> Display Name for Contest <span
+                                    class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="contestantName"
+                                   name="contestantName"
+                                   placeholder="Name to display to voters (can be different from username)"
+                                   required
+                                   minlength="2"
+                                   maxlength="100"
+                                   pattern="^[a-zA-Z\s'-]+$"
+                                   title="Display name must be 2-100 characters and contain only letters, spaces, hyphens, and apostrophes">
+                            <div class="form-text">
+                                This is the name that will be shown to voters. It can be different from their username.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contestantDescription" class="form-label">
+                                <i class="bi bi-card-text"></i> Contestant Description <span
+                                    class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control"
+                                      id="contestantDescription"
+                                      name="contestantDescription"
+                                      rows="4"
+                                      placeholder="Enter a description for this contestant..."
+                                      required></textarea>
+                            <div class="form-text">
+                                Describe this contestant for the voters. Include background, interests, etc.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="contestantBio" class="form-label">
+                                <i class="bi bi-journal-text"></i> Extended Bio (Optional)
+                            </label>
+                            <textarea class="form-control"
+                                      id="contestantBio"
+                                      name="contestantBio"
+                                      rows="3"
+                                      placeholder="Additional biographical information..."></textarea>
+                            <div class="form-text">
+                                Optional: Extended biographical information about the contestant.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="contestantImageUrl" class="form-label">
+                                <i class="bi bi-image"></i> Profile Image URL (Optional)
+                            </label>
+                            <input type="url"
+                                   class="form-control"
+                                   id="contestantImageUrl"
+                                   name="contestantImageUrl"
+                                   placeholder="https://example.com/contestant-photo.jpg"
+                                   maxlength="500">
+                            <div class="form-text">
+                                Optional: URL to the contestant's profile image. Leave blank to use default avatar.
+                            </div>
+                        </div>
+
+                        <!-- Image Preview for User Selection -->
+                        <div class="mb-4" id="userImagePreviewContainer" style="display: none;">
+                            <label class="form-label">
+                                <i class="bi bi-eye"></i> Image Preview
+                            </label>
+                            <div class="card" style="max-width: 300px;">
+                                <img id="userImagePreview" class="card-img-top"
+                                     style="height: 200px; object-fit: cover;" alt="Image preview">
+                                <div class="card-body">
+                                    <small class="text-muted">This is how the image will appear to voters</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> This will link the selected user to this contestant profile.
+                            The user will be able to manage their contestant profile and receive notifications about the
+                            show.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/contestants/{showId}(showId=${show.id})}"
+                               class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success" th:disabled="${availableUsers.empty}">
+                                <i class="bi bi-person-plus"></i> Add User as Contestant
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Select Existing Contestant Form -->
+    <div class="row justify-content-center" id="existingContestantForm" style="display: none;">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person-check"></i> Select Existing Contestant
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/contestants/add-existing/{showId}(showId=${show.id})}" method="post"
+                          id="existingContestantSelectionForm">
+                        <div class="mb-3">
+                            <label for="existingContestantId" class="form-label">
+                                <i class="bi bi-person-check"></i> Select Contestant <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="existingContestantId" name="existingContestantId" required>
+                                <option value="">Choose an existing contestant...</option>
+                                <option th:each="contestant : ${availableContestants}"
+                                        th:value="${contestant.id}"
+                                        th:text="${contestant.name + ' (from ' + contestant.show.title + ')'}">
+                                    Contestant Name (from Show)
+                                </option>
+                            </select>
+                            <div class="form-text" th:if="${availableContestants.empty}">
+                                <i class="bi bi-info-circle text-warning"></i> No available contestants found from other
+                                shows.
+                            </div>
+                            <div class="form-text" th:unless="${availableContestants.empty}">
+                                Select a contestant from another show to add to this show.
+                            </div>
+                        </div>
+
+                        <!-- Contestant Details Display -->
+                        <div id="selectedContestantDetails" style="display: none;">
+                            <div class="card bg-light mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Selected Contestant Details</h6>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <p><strong>Name:</strong> <span id="selectedContestantName"></span></p>
+                                            <p><strong>From Show:</strong> <span id="selectedContestantShow"></span></p>
+                                            <p><strong>Description:</strong> <span
+                                                    id="selectedContestantDescription"></span></p>
+                                            <p><strong>Current Votes:</strong> <span
+                                                    id="selectedContestantVotes"></span></p>
+                                        </div>
+                                        <div class="col-md-4" id="selectedContestantImageContainer"
+                                             style="display: none;">
+                                            <img id="selectedContestantImage" class="img-fluid rounded"
+                                                 style="max-height: 150px;" alt="Contestant image">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> This will create a new contestant entry for this show based on the
+                            selected contestant.
+                            The original contestant will remain in their original show, and this will be a separate
+                            entry with vote count starting from 0.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/contestants/{showId}(showId=${show.id})}"
+                               class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-info" th:disabled="${availableContestants.empty}">
+                                <i class="bi bi-person-plus"></i> Add Existing Contestant
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle"></i> Guidelines for Adding Contestants
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Name Guidelines:</h6>
+                            <ul class="small">
+                                <li>Use the contestant's real or stage name</li>
+                                <li>Avoid nicknames unless that's how they're known</li>
+                                <li>Check spelling carefully - this will be public</li>
+                                <li>Maximum 100 characters</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Description Best Practices:</h6>
+                            <ul class="small">
+                                <li>Include age, background, and interesting facts</li>
+                                <li>Mention what makes them unique</li>
+                                <li>Keep it engaging but professional</li>
+                                <li>Avoid controversial topics</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <h6>Image Guidelines:</h6>
+                            <ul class="small">
+                                <li>Use high-quality, recent photos</li>
+                                <li>Ensure the image URL is publicly accessible</li>
+                                <li>Recommended size: 400x400 pixels or larger</li>
+                                <li>Supported formats: JPG, PNG, WebP</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Form switching functionality
+            const newContestantBtn = document.getElementById('newContestantBtn');
+            const existingUserBtn = document.getElementById('existingUserBtn');
+            const existingContestantBtn = document.getElementById('existingContestantBtn');
+            const newContestantForm = document.getElementById('newContestantForm');
+            const existingUserForm = document.getElementById('existingUserForm');
+            const existingContestantForm = document.getElementById('existingContestantForm');
+
+            function resetAllButtons() {
+                newContestantBtn.className = 'btn btn-outline-primary btn-lg';
+                existingUserBtn.className = 'btn btn-outline-success btn-lg';
+                existingContestantBtn.className = 'btn btn-outline-info btn-lg';
+                newContestantForm.style.display = 'none';
+                existingUserForm.style.display = 'none';
+                existingContestantForm.style.display = 'none';
+            }
+
+            // Show new contestant form
+            newContestantBtn.addEventListener('click', function () {
+                resetAllButtons();
+                newContestantForm.style.display = 'block';
+                this.classList.remove('btn-outline-primary');
+                this.classList.add('btn-primary');
+            });
+
+            // Show existing user form
+            existingUserBtn.addEventListener('click', function () {
+                resetAllButtons();
+                existingUserForm.style.display = 'block';
+                this.classList.remove('btn-outline-success');
+                this.classList.add('btn-success');
+            });
+
+            // Show existing contestant form
+            existingContestantBtn.addEventListener('click', function () {
+                resetAllButtons();
+                existingContestantForm.style.display = 'block';
+                this.classList.remove('btn-outline-info');
+                this.classList.add('btn-info');
+            });
+
+            // New contestant form elements
+            const form = document.querySelector('#newContestantForm form');
+            const nameInput = document.getElementById('name');
+            const descriptionInput = document.getElementById('description');
+            const imageUrlInput = document.getElementById('imageUrl');
+            const imagePreview = document.getElementById('imagePreview');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+
+            // User selection form elements
+            const userForm = document.getElementById('userSelectionForm');
+            const userSelect = document.getElementById('userId');
+            const selectedUserDetails = document.getElementById('selectedUserDetails');
+            const contestantNameInput = document.getElementById('contestantName');
+            const contestantDescriptionInput = document.getElementById('contestantDescription');
+            const contestantImageUrlInput = document.getElementById('contestantImageUrl');
+            const userImagePreview = document.getElementById('userImagePreview');
+            const userImagePreviewContainer = document.getElementById('userImagePreviewContainer');
+
+            // Existing contestant selection form elements
+            const existingContestantSelectionForm = document.getElementById('existingContestantSelectionForm');
+            const existingContestantSelect = document.getElementById('existingContestantId');
+            const selectedContestantDetails = document.getElementById('selectedContestantDetails');
+
+            // Real-time character count and validation for name
+            nameInput.addEventListener('input', function () {
+                const name = this.value;
+                const remaining = 100 - name.length;
+                const helpText = this.parentElement.querySelector('.form-text');
+                const namePattern = /^[a-zA-Z\s'-]*$/;
+
+                if (name.length < 2) {
+                    this.setCustomValidity('Contestant name must be at least 2 characters long.');
+                } else if (name.length > 100) {
+                    this.setCustomValidity('Contestant name must be less than 100 characters.');
+                } else if (!namePattern.test(name)) {
+                    this.setCustomValidity('Contestant name can only contain letters, spaces, hyphens, and apostrophes.');
+                } else {
+                    this.setCustomValidity('');
+                }
+
+                if (remaining < 20) {
+                    helpText.innerHTML = `The name that will be displayed to voters. ${remaining} characters remaining.`;
+                    helpText.className = remaining < 0 ? 'form-text text-danger' : 'form-text text-warning';
+                } else {
+                    helpText.innerHTML = 'The name that will be displayed to voters. Maximum 100 characters.';
+                    helpText.className = 'form-text';
+                }
+            });
+
+            // Image URL preview for new contestant
+            if (imageUrlInput) {
+                imageUrlInput.addEventListener('input', function () {
+                    const url = this.value.trim();
+                    if (url && isValidImageUrl(url)) {
+                        imagePreview.src = url;
+                        imagePreview.onload = function () {
+                            imagePreviewContainer.style.display = 'block';
+                        };
+                        imagePreview.onerror = function () {
+                            imagePreviewContainer.style.display = 'none';
+                        };
+                    } else {
+                        imagePreviewContainer.style.display = 'none';
+                    }
+                });
+            }
+
+            // User selection functionality
+            if (userSelect) {
+                userSelect.addEventListener('change', function () {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (this.value) {
+                        // Show user details
+                        const userText = selectedOption.text;
+                        const username = userText.split(' (')[0];
+                        const email = userText.match(/\(([^)]+)\)/)[1];
+
+                        document.getElementById('selectedUsername').textContent = username;
+                        document.getElementById('selectedEmail').textContent = email;
+                        selectedUserDetails.style.display = 'block';
+
+                        // Auto-fill contestant name with username
+                        if (!contestantNameInput.value) {
+                            contestantNameInput.value = username;
+                        }
+                    } else {
+                        selectedUserDetails.style.display = 'none';
+                    }
+                });
+            }
+
+            // Image URL preview for user contestant
+            if (contestantImageUrlInput) {
+                contestantImageUrlInput.addEventListener('input', function () {
+                    const url = this.value.trim();
+                    if (url && isValidImageUrl(url)) {
+                        userImagePreview.src = url;
+                        userImagePreview.onload = function () {
+                            userImagePreviewContainer.style.display = 'block';
+                        };
+                        userImagePreview.onerror = function () {
+                            userImagePreviewContainer.style.display = 'none';
+                        };
+                    } else {
+                        userImagePreviewContainer.style.display = 'none';
+                    }
+                });
+            }
+
+            // Existing contestant selection functionality
+            if (existingContestantSelect) {
+                existingContestantSelect.addEventListener('change', function () {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (this.value) {
+                        // Parse the option text to get contestant details
+                        const optionText = selectedOption.text;
+                        const name = optionText.split(' (from ')[0];
+                        const showTitle = optionText.match(/\(from ([^)]+)\)/)[1];
+
+                        // For now, we'll show basic info. In a real app, you might want to fetch full details via AJAX
+                        document.getElementById('selectedContestantName').textContent = name;
+                        document.getElementById('selectedContestantShow').textContent = showTitle;
+                        document.getElementById('selectedContestantDescription').textContent = 'Loading...';
+                        document.getElementById('selectedContestantVotes').textContent = 'Loading...';
+
+                        selectedContestantDetails.style.display = 'block';
+
+                        // You could add an AJAX call here to fetch full contestant details
+                        // fetchContestantDetails(this.value);
+                    } else {
+                        selectedContestantDetails.style.display = 'none';
+                    }
+                });
+            }
+
+            // Form submission validation for existing contestant selection
+            if (existingContestantSelectionForm) {
+                existingContestantSelectionForm.addEventListener('submit', function (e) {
+                    const contestantId = existingContestantSelect.value;
+
+                    if (!contestantId) {
+                        e.preventDefault();
+                        alert('Please select a contestant.');
+                        existingContestantSelect.focus();
+                        return;
+                    }
+
+                    // Show loading state
+                    const submitBtn = existingContestantSelectionForm.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Adding Contestant...';
+                });
+            }
+
+            // Form submission validation for new contestant
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    const name = nameInput.value.trim();
+                    const description = descriptionInput.value.trim();
+                    const imageUrl = imageUrlInput.value.trim();
+
+                    if (!name || name.length < 2) {
+                        e.preventDefault();
+                        alert('Please enter a contestant name with at least 2 characters.');
+                        nameInput.focus();
+                        return;
+                    }
+
+                    if (!description || description.length < 10) {
+                        e.preventDefault();
+                        alert('Please enter a description with at least 10 characters.');
+                        descriptionInput.focus();
+                        return;
+                    }
+
+                    if (imageUrl && !isValidImageUrl(imageUrl)) {
+                        e.preventDefault();
+                        alert('Please enter a valid image URL or leave it blank.');
+                        imageUrlInput.focus();
+                        return;
+                    }
+
+                    // Show loading state
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating Contestant...';
+                });
+            }
+
+            // Real-time validation for contestant name in user selection
+            contestantNameInput.addEventListener('input', function () {
+                const name = this.value;
+                const namePattern = /^[a-zA-Z\s'-]*$/;
+
+                if (name.length < 2) {
+                    this.setCustomValidity('Display name must be at least 2 characters long.');
+                } else if (name.length > 100) {
+                    this.setCustomValidity('Display name must be less than 100 characters.');
+                } else if (!namePattern.test(name)) {
+                    this.setCustomValidity('Display name can only contain letters, spaces, hyphens, and apostrophes.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+
+            // Form submission validation for user selection
+            if (userForm) {
+                userForm.addEventListener('submit', function (e) {
+                    const userId = userSelect.value;
+                    const contestantName = contestantNameInput.value.trim();
+                    const contestantDescription = contestantDescriptionInput.value.trim();
+                    const contestantImageUrl = contestantImageUrlInput.value.trim();
+
+                    if (!userId) {
+                        e.preventDefault();
+                        alert('Please select a user.');
+                        userSelect.focus();
+                        return;
+                    }
+
+                    if (!contestantName || contestantName.length < 2) {
+                        e.preventDefault();
+                        alert('Please enter a display name with at least 2 characters.');
+                        contestantNameInput.focus();
+                        return;
+                    }
+
+                    if (contestantName.length > 100) {
+                        e.preventDefault();
+                        alert('Display name must be less than 100 characters.');
+                        contestantNameInput.focus();
+                        return;
+                    }
+
+                    if (!contestantDescription || contestantDescription.length < 10) {
+                        e.preventDefault();
+                        alert('Please enter a description with at least 10 characters.');
+                        contestantDescriptionInput.focus();
+                        return;
+                    }
+
+                    if (contestantImageUrl && !isValidImageUrl(contestantImageUrl)) {
+                        e.preventDefault();
+                        alert('Please enter a valid image URL or leave it blank.');
+                        contestantImageUrlInput.focus();
+                        return;
+                    }
+
+                    // Show loading state
+                    const submitBtn = userForm.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Adding User as Contestant...';
+                });
+            }
+
+            function isValidImageUrl(url) {
+                try {
+                    const urlObj = new URL(url);
+                    return urlObj.protocol === 'http:' || urlObj.protocol === 'https:';
+                } catch {
+                    return false;
+                }
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

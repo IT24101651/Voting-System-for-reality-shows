@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title th:text="'Vote - ' + ${show.title}">Vote - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/shows}">Shows</a></li>
+                    <li class="breadcrumb-item active" th:text="${show.title}">Show</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-hand-thumbs-up"></i> Vote for <span th:text="${show.title}">Show</span></h1>
+            <p class="lead" th:text="${show.description}">Show description</p>
+        </div>
+    </div>
+
+    <!-- Voting Modal Ad -->
+    <div th:replace="~{fragments/ad-display :: voting-modal-ad(ad=${votingAd})}"></div>
+
+    <div class="row" th:if="${contestants != null and !contestants.empty}">
+        <div class="col-md-6 col-lg-4 mb-4" th:each="contestant : ${contestants}">
+            <div class="card h-100 contestant-card"
+                 th:data-contestant-id="${contestant.id}"
+                 th:classappend="${highlightContestantId != null and highlightContestantId == contestant.id} ? 'border-primary border-3 shadow-lg' : ''"
+                 th:id="'contestant-' + ${contestant.id}">
+                <div class="card-img-top-container" style="height: 200px; overflow: hidden;">
+                    <img th:src="${contestant.imageUrl}"
+                         th:alt="${contestant.name}"
+                         class="card-img-top h-100 w-100"
+                         style="object-fit: cover;"
+                         th:if="${contestant.imageUrl}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                    <div class="card-img-top h-100 w-100 d-flex align-items-center justify-content-center bg-light"
+                         style="display: none;"
+                         th:style="${contestant.imageUrl == null or contestant.imageUrl.isEmpty()} ? 'display: flex !important;' : 'display: none;'">
+                        <i class="bi bi-person-circle display-1 text-muted"></i>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${contestant.name}">Contestant Name</h5>
+                    <p class="card-text" th:text="${contestant.description}">Contestant description</p>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Current Votes:</span>
+                            <span class="vote-count badge bg-success" th:text="${contestant.voteCount}">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <form class="vote-form" th:action="@{/vote/cast}" method="post">
+                        <input type="hidden" name="contestantId" th:value="${contestant.id}">
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-vote vote-btn">
+                                <i class="bi bi-hand-thumbs-up"></i> Vote for <span
+                                    th:text="${contestant.name}">Name</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Social Media Sharing -->
+                    <div class="social-sharing-vote">
+                        <p class="small text-muted mb-2 text-center"><i class="bi bi-share"></i> Share & Rally Support:
+                        </p>
+                        <div class="btn-group w-100" role="group">
+                            <button type="button" class="btn btn-outline-primary btn-sm share-facebook-btn"
+                                    th:data-contestant-id="${contestant.id}"
+                                    th:data-contestant-name="${contestant.name}"
+                                    th:data-show-title="${show.title}">
+                                <i class="bi bi-facebook"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm share-twitter-btn"
+                                    th:data-contestant-id="${contestant.id}"
+                                    th:data-contestant-name="${contestant.name}"
+                                    th:data-show-title="${show.title}">
+                                <i class="bi bi-twitter"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-success btn-sm share-whatsapp-btn"
+                                    th:data-contestant-id="${contestant.id}"
+                                    th:data-contestant-name="${contestant.name}"
+                                    th:data-show-title="${show.title}">
+                                <i class="bi bi-whatsapp"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm copy-link-btn"
+                                    th:data-contestant-id="${contestant.id}"
+                                    th:data-contestant-name="${contestant.name}">
+                                <i class="bi bi-link-45deg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Contestants Message -->
+        <div class="row" th:if="${contestants == null or contestants.empty}">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="bi bi-people display-1 text-muted mb-3"></i>
+                        <h3 class="text-muted">No Contestants Available</h3>
+                        <p class="text-muted">There are currently no active contestants in this show.</p>
+                        <a th:href="@{/shows/{id}(id=${show.id})}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Show Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div layout:fragment="scripts">
+        <script>
+            // AJAX voting functionality
+            document.addEventListener('DOMContentLoaded', function () {
+                const voteForms = document.querySelectorAll('.vote-form');
+
+                // Add event listeners for social sharing buttons
+                addSocialSharingListeners();
+
+                voteForms.forEach(form => {
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+
+                        const contestantId = form.querySelector('input[name="contestantId"]').value;
+                        const button = form.querySelector('.vote-btn');
+                        const originalText = button.innerHTML;
+
+                        // Disable button and show loading
+                        button.disabled = true;
+                        button.innerHTML = '<i class="bi bi-hourglass-split"></i> Voting...';
+
+                        // Get CSRF token
+                        const csrfTokenElement = document.querySelector('meta[name="_csrf"]');
+                        const csrfHeaderElement = document.querySelector('meta[name="_csrf_header"]');
+
+                        let headers = {
+                            'Content-Type': 'application/json'
+                        };
+
+                        // Add CSRF token if available
+                        if (csrfTokenElement && csrfHeaderElement) {
+                            const csrfToken = csrfTokenElement.getAttribute('content');
+                            const csrfHeader = csrfHeaderElement.getAttribute('content');
+                            headers[csrfHeader] = csrfToken;
+                        }
+
+                        // Send AJAX request
+                        fetch('/vote/api/cast', {
+                            method: 'POST',
+                            headers: headers,
+                            body: JSON.stringify({contestantId: contestantId})
+                        })
+                            .then(response => {
+                                if (!response.ok) {
+                                    // Try to get the error message from the response
+                                    return response.json().then(errorData => {
+                                        if (errorData && errorData.message) {
+                                            throw new Error(errorData.message);
+                                        } else if (response.status === 403) {
+                                            throw new Error('Access denied. Please refresh the page and try again.');
+                                        } else if (response.status === 401) {
+                                            throw new Error('Please login to vote.');
+                                        } else {
+                                            throw new Error(`HTTP error! status: ${response.status}`);
+                                        }
+                                    }).catch(parseError => {
+                                        // If we can't parse the error response, use generic message
+                                        if (response.status === 403) {
+                                            throw new Error('Access denied. Please refresh the page and try again.');
+                                        } else if (response.status === 401) {
+                                            throw new Error('Please login to vote.');
+                                        } else {
+                                            throw new Error(`HTTP error! status: ${response.status}`);
+                                        }
+                                    });
+                                }
+                                return response.json();
+                            })
+                            .then(data => {
+                                if (data.success) {
+                                    // Update vote count
+                                    updateVoteCount(contestantId);
+
+                                    // Show success message
+                                    showAlert('success', data.message);
+
+                                    // Update button to show voted state
+                                    button.innerHTML = '<i class="bi bi-check-circle"></i> Voted!';
+                                    button.classList.remove('btn-vote');
+                                    button.classList.add('btn-success');
+
+                                } else {
+                                    showAlert('danger', data.message);
+                                    button.disabled = false;
+                                    button.innerHTML = originalText;
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                showAlert('danger', 'An error occurred while voting. Please try again.');
+                                button.disabled = false;
+                                button.innerHTML = originalText;
+                            });
+                    });
+                });
+
+                // Check voting status for each contestant
+                checkVotingStatus();
+            });
+
+            function updateVoteCount(contestantId) {
+                fetch(`/vote/api/check/${contestantId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.voteCount !== undefined) {
+                            const voteCountElement = document.querySelector(`[data-contestant-id="${contestantId}"] .vote-count`);
+                            if (voteCountElement) {
+                                voteCountElement.textContent = data.voteCount;
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Error updating vote count:', error));
+            }
+
+            function checkVotingStatus() {
+                const contestantCards = document.querySelectorAll('.contestant-card');
+
+                contestantCards.forEach(card => {
+                    const contestantId = card.dataset.contestantId;
+
+                    fetch(`/vote/api/check/${contestantId}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.hasVoted) {
+                                const button = card.querySelector('.vote-btn');
+                                button.innerHTML = '<i class="bi bi-check-circle"></i> Already Voted';
+                                button.classList.remove('btn-vote');
+                                button.classList.add('btn-success');
+                                button.disabled = true;
+                            }
+
+                            if (data.voteCount !== undefined) {
+                                const voteCountElement = card.querySelector('.vote-count');
+                                if (voteCountElement) {
+                                    voteCountElement.textContent = data.voteCount;
+                                }
+                            }
+                        })
+                        .catch(error => console.error('Error checking vote status:', error));
+                });
+            }
+
+            function showAlert(type, message) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = `
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}"></i> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+
+                const container = document.querySelector('.container.main-content');
+                container.insertBefore(alertDiv, container.firstChild);
+
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    if (alertDiv.parentNode) {
+                        alertDiv.remove();
+                    }
+                }, 5000);
+            }
+
+            // Social Media Sharing Functions for Voting Page
+            const baseUrl = window.location.origin;
+
+            function addSocialSharingListeners() {
+                // Facebook sharing
+                document.querySelectorAll('.share-facebook-btn').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const contestantId = this.dataset.contestantId;
+                        const contestantName = this.dataset.contestantName;
+                        const showTitle = this.dataset.showTitle;
+                        shareContestantOnFacebook(contestantId, contestantName, showTitle);
+                    });
+                });
+
+                // Twitter sharing
+                document.querySelectorAll('.share-twitter-btn').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const contestantId = this.dataset.contestantId;
+                        const contestantName = this.dataset.contestantName;
+                        const showTitle = this.dataset.showTitle;
+                        shareContestantOnTwitter(contestantId, contestantName, showTitle);
+                    });
+                });
+
+                // WhatsApp sharing
+                document.querySelectorAll('.share-whatsapp-btn').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const contestantId = this.dataset.contestantId;
+                        const contestantName = this.dataset.contestantName;
+                        const showTitle = this.dataset.showTitle;
+                        shareContestantOnWhatsApp(contestantId, contestantName, showTitle);
+                    });
+                });
+
+                // Copy link
+                document.querySelectorAll('.copy-link-btn').forEach(button => {
+                    button.addEventListener('click', function () {
+                        const contestantId = this.dataset.contestantId;
+                        const contestantName = this.dataset.contestantName;
+                        copyContestantVotingLink(contestantId, contestantName, this);
+                    });
+                });
+            }
+
+            function getContestantVotingLink(contestantId) {
+                return `${baseUrl}/shows/vote?contestant=${contestantId}`;
+            }
+
+            function shareContestantOnFacebook(contestantId, contestantName, showTitle) {
+                const votingLink = getContestantVotingLink(contestantId);
+                const shareText = `🗳️ Vote for ${contestantName} in ${showTitle}! ✨ Help them win!`;
+                const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(votingLink)}&quote=${encodeURIComponent(shareText)}`;
+                window.open(facebookUrl, '_blank', 'width=600,height=400');
+            }
+
+            function shareContestantOnTwitter(contestantId, contestantName, showTitle) {
+                const votingLink = getContestantVotingLink(contestantId);
+                const shareText = `🗳️ Vote for ${contestantName} in ${showTitle}! ✨ ${votingLink} #Vote #${showTitle.replace(/\s+/g, '')}`;
+                const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+                window.open(twitterUrl, '_blank', 'width=600,height=400');
+            }
+
+            function shareContestantOnWhatsApp(contestantId, contestantName, showTitle) {
+                const votingLink = getContestantVotingLink(contestantId);
+                const shareText = `🗳️ Hey! Vote for ${contestantName} in ${showTitle}! ✨\n\nThey need your support! Cast your vote here: ${votingLink}`;
+                const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+                window.open(whatsappUrl, '_blank');
+            }
+
+            function copyContestantVotingLink(contestantId, contestantName, buttonElement) {
+                const votingLink = getContestantVotingLink(contestantId);
+                navigator.clipboard.writeText(votingLink).then(() => {
+                    // Show success message
+                    const originalContent = buttonElement.innerHTML;
+                    buttonElement.innerHTML = '<i class="bi bi-check"></i>';
+                    buttonElement.classList.remove('btn-outline-secondary');
+                    buttonElement.classList.add('btn-success');
+
+                    // Show toast notification
+                    showAlert('success', `Voting link for ${contestantName} copied to clipboard!`);
+
+                    setTimeout(() => {
+                        buttonElement.innerHTML = originalContent;
+                        buttonElement.classList.remove('btn-success');
+                        buttonElement.classList.add('btn-outline-secondary');
+                    }, 2000);
+                }).catch(() => {
+                    alert(`Copy this voting link for ${contestantName}:\n\n${votingLink}`);
+                });
+            }
+        </script>
+
+        <!-- Ad Tracking Script -->
+        <div th:replace="~{fragments/ad-display :: ad-tracking-script}"></div>
+    </div>
+</body>
+</html>

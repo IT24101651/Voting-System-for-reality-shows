@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Home - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center py-5">
+                    <h1 class="display-4 mb-3">
+                        <i class="bi bi-tv"></i> Welcome to VotingSys
+                    </h1>
+                    <p class="lead mb-4">
+                        Vote for your favorite contestants in reality shows and see real-time results!
+                    </p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="/shows" th:href="@{/shows}" class="btn btn-light btn-lg me-md-2">
+                            <i class="bi bi-play-circle"></i> View Shows
+                        </a>
+                        <a href="/auth/register" th:href="@{/auth/register}" class="btn btn-outline-light btn-lg"
+                           th:if="${session.loggedInUser == null}">
+                            <i class="bi bi-person-plus"></i> Join Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Shows Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="bi bi-broadcast"></i> Active Shows
+            </h2>
+        </div>
+    </div>
+
+    <div class="row" th:if="${activeShows != null and !activeShows.empty}">
+        <div class="col-md-6 col-lg-4 mb-4" th:each="show : ${activeShows}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title" th:text="${show.title}">Show Title</h5>
+                    <p class="card-text" th:text="${show.description}">Show description</p>
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/shows/{id}(id=${show.id})}" class="btn btn-primary">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+                        <a th:href="@{/shows/{id}/vote(id=${show.id})}" class="btn btn-vote"
+                           th:if="${session.loggedInUser}">
+                            <i class="bi bi-hand-thumbs-up"></i> Vote Now
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <i class="bi bi-calendar"></i>
+                        Created <span th:text="${#temporals.format(show.createdAt, 'MMM dd, yyyy')}">Date</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- No Shows Message -->
+    <div class="row" th:if="${activeShows == null or activeShows.empty}">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-tv display-1 text-muted mb-3"></i>
+                    <h3 class="text-muted">No Active Shows</h3>
+                    <p class="text-muted">There are currently no active shows available for voting.</p>
+                    <a href="/shows" th:href="@{/shows}" class="btn btn-primary">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Why Choose VotingSys?</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-shield-check display-4 text-primary mb-3"></i>
+                    <h5 class="card-title">Secure Voting</h5>
+                    <p class="card-text">Your votes are protected with advanced security measures and fraud
+                        detection.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-speedometer2 display-4 text-success mb-3"></i>
+                    <h5 class="card-title">Real-time Results</h5>
+                    <p class="card-text">See live vote counts and results as they happen during the show.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-device-hdd display-4 text-info mb-3"></i>
+                    <h5 class="card-title">Easy to Use</h5>
+                    <p class="card-text">Simple, intuitive interface that works on all devices - desktop, tablet, and
+                        mobile.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

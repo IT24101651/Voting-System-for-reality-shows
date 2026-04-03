@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Edit Profile - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-person-gear"></i> Edit Profile</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Success/Error Messages -->
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${success}">
+                        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <form th:action="@{/profile/update}" th:object="${profileDto}" method="post"
+                          enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="firstName" class="form-label">First Name</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="firstName"
+                                           th:field="*{firstName}"
+                                           maxlength="50"
+                                           pattern="^[a-zA-Z\s'-]+$"
+                                           title="First name can only contain letters, spaces, hyphens, and apostrophes"
+                                           placeholder="Enter your first name">
+                                    <div class="form-text">Optional: Your first name</div>
+                                    <div th:if="${#fields.hasErrors('firstName')}" class="text-danger small">
+                                        <span th:errors="*{firstName}">First name error</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="lastName" class="form-label">Last Name</label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="lastName"
+                                           th:field="*{lastName}"
+                                           maxlength="50"
+                                           pattern="^[a-zA-Z\s'-]+$"
+                                           title="Last name can only contain letters, spaces, hyphens, and apostrophes"
+                                           placeholder="Enter your last name">
+                                    <div class="form-text">Optional: Your last name</div>
+                                    <div th:if="${#fields.hasErrors('lastName')}" class="text-danger small">
+                                        <span th:errors="*{lastName}">Last name error</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="profileImageFile" class="form-label">
+                                <i class="bi bi-upload"></i> Upload Profile Image
+                            </label>
+                            <input type="file"
+                                   class="form-control"
+                                   id="profileImageFile"
+                                   name="profileImageFile"
+                                   accept="image/*"
+                                   onchange="previewImage(this)">
+                            <div class="form-text">Upload a new profile image (optional). Supported formats: JPG, PNG,
+                                GIF. Max size: 5MB
+                            </div>
+
+                            <!-- Keep existing URL field as hidden for current image -->
+                            <input type="hidden"
+                                   id="profileImageUrl"
+                                   name="profileImageUrl"
+                                   th:field="*{profileImageUrl}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bio" class="form-label">Bio</label>
+                            <textarea class="form-control"
+                                      id="bio"
+                                      th:field="*{bio}"
+                                      rows="4"
+                                      maxlength="500"
+                                      placeholder="Tell us about yourself..."
+                                      title="Bio must be less than 500 characters"></textarea>
+                            <div class="form-text">
+                                Share a bit about yourself with other users (max 500 characters)
+                                <span id="bioCharCount" class="float-end">0/500</span>
+                            </div>
+                            <div th:if="${#fields.hasErrors('bio')}" class="text-danger small">
+                                <span th:errors="*{bio}">Bio error</span>
+                            </div>
+                        </div>
+
+                        <!-- Current Image Preview -->
+                        <div class="mb-3" th:if="${profileDto.profileImageUrl}">
+                            <label class="form-label">Current Profile Image</label>
+                            <div class="text-center">
+                                <img th:src="${profileDto.profileImageUrl}"
+                                     class="rounded-circle border"
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     alt="Current Profile Image">
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-muted">Your current profile image</small>
+                            </div>
+                        </div>
+
+                        <!-- New Image Preview -->
+                        <div class="mb-3" id="newImagePreview" style="display: none;">
+                            <label class="form-label">New Image Preview</label>
+                            <div class="text-center">
+                                <img id="previewImg"
+                                     class="rounded-circle border border-primary"
+                                     style="width: 100px; height: 100px; object-fit: cover;"
+                                     alt="New Image Preview">
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-success">New image ready to upload</small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="/profile" th:href="@{/profile}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Information -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6><i class="bi bi-info-circle"></i> Account Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Username:</strong> <span th:text="${user.username}">username</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Email:</strong> <span th:text="${user.email}">email@example.com</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Member Since:</strong>
+                            <span th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Date</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Account Status:</strong>
+                            <span class="badge bg-success" th:if="${user.isActive}">Active</span>
+                            <span class="badge bg-danger" th:unless="${user.isActive}">Inactive</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check"></i>
+                            Your username and email cannot be changed. Contact support if you need to update these.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        // Image preview function
+        function previewImage(input) {
+            const previewDiv = document.getElementById('newImagePreview');
+            const previewImg = document.getElementById('previewImg');
+
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+
+                // Validate file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    input.value = '';
+                    return;
+                }
+
+                // Validate file type
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file');
+                    input.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewDiv.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewDiv.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('form');
+            const fileInput = document.getElementById('profileImageFile');
+            const bioTextarea = document.getElementById('bio');
+            const bioCharCount = document.getElementById('bioCharCount');
+            const firstNameInput = document.getElementById('firstName');
+            const lastNameInput = document.getElementById('lastName');
+
+            // Character counter for bio
+            if (bioTextarea) {
+                bioTextarea.addEventListener('input', function () {
+                    const length = this.value.length;
+                    bioCharCount.textContent = length + '/500';
+
+                    if (length > 500) {
+                        bioCharCount.style.color = 'red';
+                        this.setCustomValidity('Bio must be less than 500 characters');
+                    } else {
+                        bioCharCount.style.color = '';
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+
+            // Real-time name validation
+            if (firstNameInput) {
+                firstNameInput.addEventListener('input', function () {
+                    const name = this.value;
+                    const namePattern = /^[a-zA-Z\s'-]*$/;
+
+                    if (name.length > 50) {
+                        this.setCustomValidity('First name must be less than 50 characters');
+                    } else if (!namePattern.test(name)) {
+                        this.setCustomValidity('First name can only contain letters, spaces, hyphens, and apostrophes');
+                    } else {
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+
+            if (lastNameInput) {
+                lastNameInput.addEventListener('input', function () {
+                    const name = this.value;
+                    const namePattern = /^[a-zA-Z\s'-]*$/;
+
+                    if (name.length > 50) {
+                        this.setCustomValidity('Last name must be less than 50 characters');
+                    } else if (!namePattern.test(name)) {
+                        this.setCustomValidity('Last name can only contain letters, spaces, hyphens, and apostrophes');
+                    } else {
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+
+            // Form submission validation
+            form.addEventListener('submit', function (e) {
+                let hasErrors = false;
+
+                // File validation
+                if (fileInput.files && fileInput.files[0]) {
+                    const file = fileInput.files[0];
+
+                    // Validate file size
+                    if (file.size > 5 * 1024 * 1024) {
+                        e.preventDefault();
+                        alert('File size must be less than 5MB');
+                        fileInput.focus();
+                        hasErrors = true;
+                        return;
+                    }
+
+                    // Validate file type
+                    if (!file.type.startsWith('image/')) {
+                        e.preventDefault();
+                        alert('Please select a valid image file');
+                        fileInput.focus();
+                        hasErrors = true;
+                        return;
+                    }
+                }
+
+                // Bio validation
+                if (bioTextarea && bioTextarea.value.length > 500) {
+                    e.preventDefault();
+                    alert('Bio must be less than 500 characters');
+                    bioTextarea.focus();
+                    hasErrors = true;
+                    return;
+                }
+
+                // Name validation
+                if (firstNameInput && firstNameInput.value.length > 50) {
+                    e.preventDefault();
+                    alert('First name must be less than 50 characters');
+                    firstNameInput.focus();
+                    hasErrors = true;
+                    return;
+                }
+
+                if (lastNameInput && lastNameInput.value.length > 50) {
+                    e.preventDefault();
+                    alert('Last name must be less than 50 characters');
+                    lastNameInput.focus();
+                    hasErrors = true;
+                    return;
+                }
+
+                // Show loading state
+                if (!hasErrors) {
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Saving...';
+                }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

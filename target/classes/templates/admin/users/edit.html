@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Edit User - VotingSys Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Admin</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/admin/users}">Manage Users</a></li>
+                            <li class="breadcrumb-item"><a th:href="@{/admin/users/{id}(id=${user.id})}"
+                                                           th:text="${user.username}">User</a></li>
+                            <li class="breadcrumb-item active">Edit</li>
+                        </ol>
+                    </nav>
+
+                    <h1><i class="bi bi-pencil-square"></i> Edit User</h1>
+                    <p class="lead">Update user information and permissions</p>
+                </div>
+                <div>
+                    <a href="/admin/dashboard" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                    <a href="/auth/logout" class="btn btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to logout?')">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-person-gear"></i> User Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/users/{id}/edit(id=${user.id})}" method="post" id="editUserForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">
+                                        <i class="bi bi-person"></i> Username <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="username"
+                                           name="username"
+                                           th:value="${user.username}"
+                                           required
+                                           minlength="3"
+                                           maxlength="50"
+                                           pattern="^[a-zA-Z0-9._-]+$"
+                                           title="Username must be 3-50 characters and contain only letters, numbers, dots, underscores, and hyphens">
+                                    <div class="form-text">
+                                        Username must be unique and contain only letters, numbers, and underscores.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">
+                                        <i class="bi bi-envelope"></i> Email Address <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="email"
+                                           class="form-control"
+                                           id="email"
+                                           name="email"
+                                           th:value="${user.email}"
+                                           required
+                                           minlength="5"
+                                           maxlength="100"
+                                           pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                                           title="Please enter a valid email address">
+                                    <div class="form-text">
+                                        Email address must be unique and valid.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="role" class="form-label">
+                                        <i class="bi bi-shield"></i> User Role <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="role" name="role" required>
+                                        <option value="USER" th:selected="${user.role.toString() == 'USER'}">
+                                            <i class="bi bi-person"></i> User - Regular voting access
+                                        </option>
+                                        <option value="ADMIN" th:selected="${user.role.toString() == 'ADMIN'}">
+                                            <i class="bi bi-shield-check"></i> Administrator - Full system access
+                                        </option>
+                                        <option value="CONTESTANT"
+                                                th:selected="${user.role.toString() == 'CONTESTANT'}">
+                                            <i class="bi bi-star"></i> Contestant - Participant in shows
+                                        </option>
+                                        <option value="SPONSOR" th:selected="${user.role.toString() == 'SPONSOR'}">
+                                            <i class="bi bi-briefcase"></i> Sponsor - Advertisement management
+                                        </option>
+                                    </select>
+                                    <div class="form-text">
+                                        Choose the appropriate role based on user permissions needed.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="isActive" class="form-label">
+                                        <i class="bi bi-toggle-on"></i> Account Status <span
+                                            class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-select" id="isActive" name="isActive" required>
+                                        <option value="true" th:selected="${user.isActive}">
+                                            <i class="bi bi-check-circle"></i> Active - User can log in and use the
+                                            system
+                                        </option>
+                                        <option value="false" th:selected="${!user.isActive}">
+                                            <i class="bi bi-x-circle"></i> Inactive - User cannot log in
+                                        </option>
+                                    </select>
+                                    <div class="form-text">
+                                        Inactive users cannot log in or access the system.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Information Display -->
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle"></i> Current Information
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>User ID:</strong> <span th:text="${user.id}">1</span></p>
+                                    <p class="mb-1"><strong>Created:</strong> <span
+                                            th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy HH:mm')}">Jan 01, 2025</span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-1"><strong>Current Role:</strong>
+                                        <span th:text="${user.role.toString()}">USER</span>
+                                    </p>
+                                    <p class="mb-0"><strong>Current Status:</strong>
+                                        <span th:if="${user.isActive}" class="text-success">Active</span>
+                                        <span th:unless="${user.isActive}" class="text-danger">Inactive</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Warning for Role Changes -->
+                        <div class="alert alert-warning" id="roleChangeWarning" style="display: none;">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-exclamation-triangle"></i> Role Change Warning
+                            </h6>
+                            <p class="mb-0">Changing user roles will affect their system permissions immediately. Make
+                                sure this is intended.</p>
+                        </div>
+
+                        <!-- Self-Edit Warning -->
+                        <div class="alert alert-danger" th:if="${user.id == session.userId}">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-exclamation-triangle"></i> Editing Your Own Account
+                            </h6>
+                            <p class="mb-0">You are editing your own account. Be careful not to remove your admin
+                                privileges or deactivate your account.</p>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/users/{id}(id=${user.id})}" class="btn btn-secondary me-md-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Update User
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle"></i> User Management Guidelines
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>User Roles:</h6>
+                            <ul class="small">
+                                <li><strong>User:</strong> Can vote and view shows</li>
+                                <li><strong>Admin:</strong> Full system management</li>
+                                <li><strong>Contestant:</strong> Can manage their profile and view stats</li>
+                                <li><strong>Sponsor:</strong> Advertisement management</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Account Status:</h6>
+                            <ul class="small">
+                                <li><strong>Active:</strong> Can log in and use system</li>
+                                <li><strong>Inactive:</strong> Cannot log in</li>
+                                <li>Inactive preserves user data</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Best Practices:</h6>
+                            <ul class="small">
+                                <li>Verify email addresses are correct</li>
+                                <li>Use descriptive usernames</li>
+                                <li>Deactivate instead of deleting when possible</li>
+                                <li>Be careful with admin role assignments</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('editUserForm');
+            const roleSelect = document.getElementById('role');
+            const roleWarning = document.getElementById('roleChangeWarning');
+            const originalRole = '[[${user.role.toString()}]]';
+
+            // Show warning when role is changed
+            roleSelect.addEventListener('change', function () {
+                if (this.value !== originalRole) {
+                    roleWarning.style.display = 'block';
+                } else {
+                    roleWarning.style.display = 'none';
+                }
+            });
+
+            // Form validation
+            form.addEventListener('submit', function (e) {
+                const username = document.getElementById('username').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const role = document.getElementById('role').value;
+                const isActive = document.getElementById('isActive').value;
+
+                // Basic validation
+                if (!username || username.length < 3) {
+                    e.preventDefault();
+                    alert('Username must be at least 3 characters long.');
+                    document.getElementById('username').focus();
+                    return;
+                }
+
+                if (!email || !email.includes('@')) {
+                    e.preventDefault();
+                    alert('Please enter a valid email address.');
+                    document.getElementById('email').focus();
+                    return;
+                }
+
+                // Username pattern validation
+                const usernamePattern = /^[a-zA-Z0-9_]+$/;
+                if (!usernamePattern.test(username)) {
+                    e.preventDefault();
+                    alert('Username can only contain letters, numbers, and underscores.');
+                    document.getElementById('username').focus();
+                    return;
+                }
+
+                // Confirm role change
+                if (role !== originalRole) {
+                    if (!confirm(`Are you sure you want to change the user role from ${originalRole} to ${role}?`)) {
+                        e.preventDefault();
+                        return;
+                    }
+                }
+
+                // Confirm deactivation
+                if (isActive === 'false' && '[[${user.isActive}]]' === 'true') {
+                    if (!confirm('Are you sure you want to deactivate this user? They will not be able to log in.')) {
+                        e.preventDefault();
+                        return;
+                    }
+                }
+
+                // Show loading state
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Updating User...';
+            });
+
+            // Real-time username validation
+            document.getElementById('username').addEventListener('input', function () {
+                const username = this.value;
+                const pattern = /^[a-zA-Z0-9._-]*$/;
+
+                if (username.length < 3) {
+                    this.setCustomValidity('Username must be at least 3 characters long.');
+                } else if (username.length > 50) {
+                    this.setCustomValidity('Username must be less than 50 characters.');
+                } else if (!pattern.test(username)) {
+                    this.setCustomValidity('Username can only contain letters, numbers, dots, underscores, and hyphens.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+
+            // Real-time email validation
+            document.getElementById('email').addEventListener('input', function () {
+                const email = this.value;
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+                if (email.length < 5) {
+                    this.setCustomValidity('Email must be at least 5 characters long.');
+                } else if (email.length > 100) {
+                    this.setCustomValidity('Email must be less than 100 characters.');
+                } else if (!emailPattern.test(email)) {
+                    this.setCustomValidity('Please enter a valid email address.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

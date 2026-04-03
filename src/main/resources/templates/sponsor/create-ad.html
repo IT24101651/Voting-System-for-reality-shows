@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Create Advertisement - VotingSys</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/sponsor/dashboard}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Create Ad</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-plus-circle"></i> Create New Advertisement</h1>
+            <p class="lead">Create a new advertisement to reach your target audience during the voting process.</p>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Ad Preview -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-eye"></i> Ad Preview</h5>
+                </div>
+                <div class="card-body">
+                    <div id="adPreview" class="border rounded p-3 text-center">
+                        <div id="previewImage"
+                             style="height: 150px; background: #f8f9fa; border: 2px dashed #dee2e6; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                            <span class="text-muted">Image Preview</span>
+                        </div>
+                        <h6 id="previewTitle" class="text-muted">Ad Title</h6>
+                        <p id="previewDescription" class="small text-muted">Ad Description</p>
+                        <span id="previewPlacement" class="badge bg-secondary">Placement</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-badge-ad"></i> Advertisement Details</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/sponsor/ads/create}" method="post" enctype="multipart/form-data">
+
+                        <!-- Basic Information -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">
+                                    <i class="bi bi-type"></i> Title <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                       required maxlength="200" onkeyup="updatePreview()">
+                                <div class="form-text">Catchy title for your advertisement</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="clickUrl" class="form-label">
+                                    <i class="bi bi-link"></i> Click URL <span class="text-danger">*</span>
+                                </label>
+                                <input type="url" class="form-control" id="clickUrl" name="clickUrl"
+                                       required placeholder="https://example.com">
+                                <div class="form-text">Where users go when they click the ad</div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="3"
+                                      maxlength="500" onkeyup="updatePreview()"></textarea>
+                            <div class="form-text">Brief description of your advertisement (max 500 characters)</div>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="mb-3">
+                            <label for="adImage" class="form-label">
+                                <i class="bi bi-image"></i> Advertisement Image <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" class="form-control" id="adImage" name="adImage"
+                                   accept="image/*" required onchange="previewImage(this)">
+                            <div class="form-text">Upload an image for your advertisement (JPG, PNG, GIF - max 5MB)
+                            </div>
+                        </div>
+
+                        <!-- Placement and Targeting -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="placementType" class="form-label">
+                                    <i class="bi bi-geo-alt"></i> Placement Type <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="placementType" name="placementType"
+                                        required onchange="updatePreview()">
+                                    <option value="">Select Placement</option>
+                                    <option th:each="placement : ${placementTypes}"
+                                            th:value="${placement}"
+                                            th:text="${placement}">Placement
+                                    </option>
+                                </select>
+                                <div class="form-text">Where your ad will be displayed</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="targetAudience" class="form-label">
+                                    <i class="bi bi-people"></i> Target Audience <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select" id="targetAudience" name="targetAudience" required>
+                                    <option value="">Select Audience</option>
+                                    <option th:each="audience : ${targetAudiences}"
+                                            th:value="${audience}"
+                                            th:text="${audience}">Audience
+                                    </option>
+                                </select>
+                                <div class="form-text">Who should see your advertisement</div>
+                            </div>
+                        </div>
+
+                        <!-- Campaign Settings -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="startDate" class="form-label">
+                                    <i class="bi bi-calendar-event"></i> Start Date
+                                </label>
+                                <input type="datetime-local" class="form-control" id="startDate" name="startDate">
+                                <div class="form-text">When the ad should start showing (leave empty for immediate)
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="endDate" class="form-label">
+                                    <i class="bi bi-calendar-x"></i> End Date
+                                </label>
+                                <input type="datetime-local" class="form-control" id="endDate" name="endDate">
+                                <div class="form-text">When the ad should stop showing (leave empty for no end)</div>
+                            </div>
+                        </div>
+
+                        <!-- Budget and Pricing -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="budget" class="form-label">
+                                    <i class="bi bi-currency-dollar"></i> Budget
+                                </label>
+                                <input type="number" class="form-control" id="budget" name="budget"
+                                       step="0.01" min="0" placeholder="0.00">
+                                <div class="form-text">Total budget for this ad</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="costPerClick" class="form-label">
+                                    <i class="bi bi-cursor"></i> Cost Per Click
+                                </label>
+                                <input type="number" class="form-control" id="costPerClick" name="costPerClick"
+                                       step="0.01" min="0" placeholder="0.00">
+                                <div class="form-text">Cost charged per click</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="priority" class="form-label">
+                                    <i class="bi bi-arrow-up"></i> Priority
+                                </label>
+                                <select class="form-select" id="priority" name="priority">
+                                    <option value="1">Low (1)</option>
+                                    <option value="2">Normal (2)</option>
+                                    <option value="3" selected>High (3)</option>
+                                    <option value="4">Very High (4)</option>
+                                    <option value="5">Critical (5)</option>
+                                </select>
+                                <div class="form-text">Ad display priority</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/sponsor/dashboard}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="reset" class="btn btn-outline-warning" onclick="resetPreview()">
+                                <i class="bi bi-arrow-clockwise"></i> Reset
+                            </button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Create Advertisement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript for Preview -->
+    <script>
+        function updatePreview() {
+            const title = document.getElementById('title').value || 'Ad Title';
+            const description = document.getElementById('description').value || 'Ad Description';
+            const placement = document.getElementById('placementType').value || 'Placement';
+
+            document.getElementById('previewTitle').textContent = title;
+            document.getElementById('previewDescription').textContent = description;
+            document.getElementById('previewPlacement').textContent = placement;
+        }
+
+        function previewImage(input) {
+            const file = input.files[0];
+            const previewDiv = document.getElementById('previewImage');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewDiv.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewDiv.innerHTML = '<span class="text-muted">Image Preview</span>';
+            }
+        }
+
+        function resetPreview() {
+            document.getElementById('previewTitle').textContent = 'Ad Title';
+            document.getElementById('previewDescription').textContent = 'Ad Description';
+            document.getElementById('previewPlacement').textContent = 'Placement';
+            document.getElementById('previewImage').innerHTML = '<span class="text-muted">Image Preview</span>';
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const title = document.getElementById('title').value.trim();
+            const clickUrl = document.getElementById('clickUrl').value.trim();
+            const placementType = document.getElementById('placementType').value;
+            const targetAudience = document.getElementById('targetAudience').value;
+            const adImage = document.getElementById('adImage').files[0];
+
+            if (!title || !clickUrl || !placementType || !targetAudience || !adImage) {
+                e.preventDefault();
+                alert('Please fill in all required fields and upload an image.');
+                return false;
+            }
+
+            // Validate URL format
+            try {
+                new URL(clickUrl);
+            } catch (e) {
+                e.preventDefault();
+                alert('Please enter a valid URL for the click destination.');
+                return false;
+            }
+
+            return true;
+        });
+    </script>
+</div>
+</body>
+</html>

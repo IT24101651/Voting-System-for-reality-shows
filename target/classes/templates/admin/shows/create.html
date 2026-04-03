@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Create Show - VotingSys Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Admin</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/shows}">Manage Shows</a></li>
+                    <li class="breadcrumb-item active">Create Show</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-plus-circle"></i> Create New Show</h1>
+            <p class="lead">Add a new reality show to the voting system</p>
+        </div>
+    </div>
+
+    <!-- Create Show Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-tv"></i> Show Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/shows/admin/create}" th:object="${show}" method="post">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">
+                                <i class="bi bi-type"></i> Show Title <span class="text-danger">*</span>
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="title"
+                                   th:field="*{title}"
+                                   placeholder="Enter show title (e.g., 'Big Brother 2025')"
+                                   required
+                                   minlength="3"
+                                   maxlength="100"
+                                   pattern="^[a-zA-Z0-9\s\-':]+$"
+                                   title="Show title must be 3-100 characters and contain only letters, numbers, spaces, hyphens, apostrophes, and colons">
+                            <div class="form-text">
+                                The title will be displayed to viewers when voting. Maximum 100 characters.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control"
+                                      id="description"
+                                      th:field="*{description}"
+                                      rows="4"
+                                      placeholder="Enter a detailed description of the show..."
+                                      required></textarea>
+                            <div class="form-text">
+                                Provide a compelling description that will attract viewers and explain what the show is
+                                about.
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Note:</strong> After creating the show, you can add contestants from the show
+                            management page.
+                            The show will be automatically set to "Active" status and ready for voting.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a th:href="@{/admin/shows}" class="btn btn-secondary me-md-2">
+                                <i class="bi bi-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Create Show
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-question-circle"></i> Need Help?
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Show Title Guidelines:</h6>
+                            <ul class="small">
+                                <li>Keep it concise and memorable</li>
+                                <li>Include season/year if applicable</li>
+                                <li>Avoid special characters that might cause issues</li>
+                                <li>Maximum 100 characters</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Description Best Practices:</h6>
+                            <ul class="small">
+                                <li>Explain the show format and rules</li>
+                                <li>Mention what makes it exciting</li>
+                                <li>Include voting information if relevant</li>
+                                <li>Keep it engaging but informative</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div layout:fragment="scripts">
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Form validation
+            const form = document.querySelector('form');
+            const titleInput = document.getElementById('title');
+            const descriptionInput = document.getElementById('description');
+
+            // Real-time character count for title
+            titleInput.addEventListener('input', function () {
+                const remaining = 100 - this.value.length;
+                const helpText = this.parentElement.querySelector('.form-text');
+
+                if (remaining < 20) {
+                    helpText.innerHTML = `The title will be displayed to viewers when voting. ${remaining} characters remaining.`;
+                    helpText.className = remaining < 0 ? 'form-text text-danger' : 'form-text text-warning';
+                } else {
+                    helpText.innerHTML = 'The title will be displayed to viewers when voting. Maximum 100 characters.';
+                    helpText.className = 'form-text';
+                }
+            });
+
+            // Form submission validation
+            form.addEventListener('submit', function (e) {
+                const title = titleInput.value.trim();
+                const description = descriptionInput.value.trim();
+
+                if (!title || title.length < 3) {
+                    e.preventDefault();
+                    alert('Please enter a show title with at least 3 characters.');
+                    titleInput.focus();
+                    return;
+                }
+
+                if (!description || description.length < 10) {
+                    e.preventDefault();
+                    alert('Please enter a description with at least 10 characters.');
+                    descriptionInput.focus();
+                    return;
+                }
+
+                // Show loading state
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating Show...';
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

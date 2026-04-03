@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Fraud Detection Logs - VotingSys Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/}">Home</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/dashboard}">Admin</a></li>
+                    <li class="breadcrumb-item"><a th:href="@{/admin/fraud/dashboard}">Fraud Detection</a></li>
+                    <li class="breadcrumb-item active">Logs</li>
+                </ol>
+            </nav>
+
+            <h1><i class="bi bi-list-ul"></i> Fraud Detection Logs</h1>
+            <p class="lead">Detailed view of all fraud detection activities and security events</p>
+        </div>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" th:action="@{/admin/fraud/logs}">
+                        <div class="row align-items-end">
+                            <div class="col-md-4">
+                                <label for="riskLevel" class="form-label">Risk Level Filter</label>
+                                <select class="form-select" id="riskLevel" name="riskLevel">
+                                    <option value="ALL" th:selected="${selectedRiskLevel == 'ALL'}">All Risk Levels
+                                    </option>
+                                    <option value="LOW" th:selected="${selectedRiskLevel == 'LOW'}">Low Risk</option>
+                                    <option value="MEDIUM" th:selected="${selectedRiskLevel == 'MEDIUM'}">Medium Risk
+                                    </option>
+                                    <option value="HIGH" th:selected="${selectedRiskLevel == 'HIGH'}">High Risk</option>
+                                    <option value="CRITICAL" th:selected="${selectedRiskLevel == 'CRITICAL'}">Critical
+                                        Risk
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-funnel"></i> Apply Filter
+                                </button>
+                                <a href="/admin/fraud/logs" th:href="@{/admin/fraud/logs}"
+                                   class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-clockwise"></i> Reset
+                                </a>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="/admin/fraud/dashboard" th:href="@{/admin/fraud/dashboard}"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="bi bi-shield-exclamation"></i> Fraud Detection Logs</h5>
+                    <span class="badge bg-info" th:text="${logs.totalElements} + ' total logs'">0 logs</span>
+                </div>
+                <div class="card-body">
+                    <div th:if="${logs != null and logs.hasContent()}">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Action</th>
+                                    <th>IP Address</th>
+                                    <th>User</th>
+                                    <th>Risk Level</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Reason</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="log : ${logs.content}">
+                                    <td>
+                                        <div th:text="${#temporals.format(log.timestamp, 'MMM dd, yyyy')}">Date</div>
+                                        <small class="text-muted"
+                                               th:text="${#temporals.format(log.timestamp, 'HH:mm:ss')}">Time</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info" th:text="${log.actionType}">ACTION</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${log.ipAddress}">IP Address</span>
+                                        <div th:if="${log.countryCode}">
+                                            <small class="text-muted">
+                                                <i class="bi bi-geo-alt"></i>
+                                                <span th:text="${log.countryCode}">Country</span>
+                                                <span th:if="${log.city}" th:text="', ' + ${log.city}">City</span>
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:if="${log.user}" th:text="${log.user.username}">Username</span>
+                                        <span th:unless="${log.user}" class="text-muted">Anonymous</span>
+                                    </td>
+                                    <td>
+                                                <span class="badge"
+                                                      th:classappend="${log.riskLevel != null and log.riskLevel.toString() == 'LOW'} ? 'bg-success' : 
+                                                                     (${log.riskLevel != null and log.riskLevel.toString() == 'MEDIUM'} ? 'bg-warning' : 
+                                                                     (${log.riskLevel != null and log.riskLevel.toString() == 'HIGH'} ? 'bg-danger' : 'bg-dark'))"
+                                                      th:text="${log.riskLevel}">RISK</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span th:text="${log.fraudScore}">0</span>
+                                            <div class="progress ms-2" style="width: 50px; height: 8px;">
+                                                <div class="progress-bar"
+                                                     th:classappend="${log.fraudScore < 30} ? 'bg-success' :
+                                                                            (${log.fraudScore < 60} ? 'bg-warning' : 'bg-danger')"
+                                                     th:style="'width: ' + ${log.fraudScore} + '%'"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                                <span th:if="${log.blocked}" class="badge bg-danger">
+                                                    <i class="bi bi-shield-x"></i> Blocked
+                                                </span>
+                                        <span th:unless="${log.blocked}" class="badge bg-success">
+                                                    <i class="bi bi-shield-check"></i> Allowed
+                                                </span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${log.reason}" class="text-muted">Reason</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav th:if="${logs.totalPages > 1}">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item" th:classappend="${logs.first} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/admin/fraud/logs(page=${currentPage - 1}, riskLevel=${selectedRiskLevel})}"
+                                       th:if="${!logs.first}">Previous</a>
+                                    <span class="page-link" th:if="${logs.first}">Previous</span>
+                                </li>
+
+                                <li class="page-item"
+                                    th:each="pageNum : ${#numbers.sequence(0, logs.totalPages - 1)}"
+                                    th:classappend="${pageNum == currentPage} ? 'active'">
+                                    <a class="page-link"
+                                       th:href="@{/admin/fraud/logs(page=${pageNum}, riskLevel=${selectedRiskLevel})}"
+                                       th:text="${pageNum + 1}">1</a>
+                                </li>
+
+                                <li class="page-item" th:classappend="${logs.last} ? 'disabled'">
+                                    <a class="page-link"
+                                       th:href="@{/admin/fraud/logs(page=${currentPage + 1}, riskLevel=${selectedRiskLevel})}"
+                                       th:if="${!logs.last}">Next</a>
+                                    <span class="page-link" th:if="${logs.last}">Next</span>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+
+                    <!-- No Logs Message -->
+                    <div th:if="${logs == null or !logs.hasContent()}" class="text-center py-5">
+                        <i class="bi bi-shield-check display-1 text-success"></i>
+                        <h3 class="text-muted mt-3">No Fraud Logs Found</h3>
+                        <p class="text-muted">
+                                <span th:if="${selectedRiskLevel != 'ALL'}">
+                                    No logs found for risk level: <strong th:text="${selectedRiskLevel}">LEVEL</strong>
+                                </span>
+                            <span th:if="${selectedRiskLevel == 'ALL'}">
+                                    No fraud detection logs have been recorded yet.
+                                </span>
+                        </p>
+                        <a href="/admin/fraud/logs" th:href="@{/admin/fraud/logs}" class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-clockwise"></i> View All Logs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row mt-4" th:if="${logs != null and logs.hasContent()}">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h5 th:text="${logs.totalElements}">0</h5>
+                            <small class="text-muted">Total Logs</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h5 th:text="${logs.totalPages}">0</h5>
+                            <small class="text-muted">Total Pages</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h5 th:text="${logs.size}">0</h5>
+                            <small class="text-muted">Current Page Size</small>
+                        </div>
+                        <div class="col-md-3">
+                            <h5 th:text="${currentPage + 1} + ' / ' + ${logs.totalPages}">1 / 1</h5>
+                            <small class="text-muted">Current Page</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

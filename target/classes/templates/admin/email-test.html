@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" layout:decorate="~{layout/base}">
+<head>
+    <title>Email Test - Admin</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="bi bi-envelope-check"></i> Email System Test</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Success/Error Messages -->
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" th:if="${success}">
+                        <i class="bi bi-check-circle"></i> <span th:text="${success}">Success message</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" th:if="${error}">
+                        <i class="bi bi-exclamation-triangle"></i> <span th:text="${error}">Error message</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+
+                    <!-- Test Simple Email -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6><i class="bi bi-envelope"></i> Send Test Email</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/email/send-test}" method="post">
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" name="email"
+                                           placeholder="test@example.com" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Send Test Email
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Test Welcome Email -->
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h6><i class="bi bi-person-plus"></i> Send Welcome Email</h6>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="@{/admin/email/send-welcome}" method="post">
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="username" name="username"
+                                           placeholder="john_doe" required>
+                                    <div class="form-text">Enter an existing username to send welcome email</div>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-envelope-heart"></i> Send Welcome Email
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+
+                    <!-- Email Configuration Info -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h6><i class="bi bi-gear"></i> Email Configuration</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>SMTP Host:</strong> smtp.gmail.com<br>
+                                    <strong>Port:</strong> 587<br>
+                                    <strong>From Email:</strong> VotingSys &lt;noreply@votingsys.com&gt;
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Email Status:</strong>
+                                    <span class="badge bg-success">Enabled</span><br>
+                                    <strong>Authentication:</strong>
+                                    <span class="badge bg-info">STARTTLS</span>
+                                </div>
+                            </div>
+                            <hr>
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle"></i>
+                                Check console logs for detailed email sending status and any error messages.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
